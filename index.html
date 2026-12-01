@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phonics &amp; Decodable Reader — Beginning ELL Practice</title>
+  <!-- Load Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Fonts: Inter (Older 5+) and Nunito (Kids K-4) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #FAF8F5;
+      --card-white: #FFFFFF;
+      --ink-slate: #1E293B;
+    }
+
+    body {
+      background-color: var(--bg-cream);
+      color: var(--ink-slate);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Kids K-4 rounded friendly font mode */
+    body.kids-mode {
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Interactive Story Word Tokens */
+    .word-token {
+      transition: background-color 0.15s ease, transform 0.15s ease, color 0.15s ease;
+      border-radius: 0.5rem;
+      padding: 0.12rem 0.32rem;
+      cursor: pointer;
+      display: inline-block;
+    }
+
+    .word-token:hover {
+      background-color: #FEF3C7;
+    }
+
+    .word-token.active-word {
+      background-color: #FDE047;
+      color: #0F172A;
+      transform: scale(1.06);
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(234, 179, 8, 0.35);
+    }
+
+    /* Dotted underline indicator for high-frequency sight words */
+    .sight-word {
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-decoration-color: #6366F1;
+      text-underline-offset: 5px;
+    }
+
+    /* Clean Print Stylesheet for Print / Save PDF Worksheet */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-area, #print-area * {
+        visibility: visible;
+      }
+      #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amber-200">
+
+  <!-- Inline Toast Notification Container (No browser alert/confirm) -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-md px-4"></div>
+
+  <!-- Main Application Container -->
+  <div class="w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Top Header & ELL Scaffolds -->
+    <header class="bg-white rounded-3xl shadow-sm border border-stone-200/80 p-4 sm:p-6 mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="text-3xl" aria-hidden="true">🔤</span>
+            <h1 id="app-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+              Phonics &amp; Decodable Reader
+            </h1>
+          </div>
+          <p id="app-subtitle" class="text-slate-600 text-sm sm:text-base mt-1">
+            Tap sounds to blend words, then read the decodable story aloud.
+          </p>
+        </div>
+
+        <!-- Star Progress Counter & Print Worksheet Button -->
+        <div class="flex items-center gap-2.5">
+          <div class="bg-amber-50 border border-amber-200 px-3.5 py-2 rounded-2xl flex items-center gap-1.5" title="Stars earned">
+            <span class="text-xl">⭐</span>
+            <span id="star-count" class="font-extrabold text-amber-900 text-lg">0</span>
+          </div>
+          <button id="open-print-btn" type="button" class="bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-semibold px-3.5 py-2.5 rounded-2xl text-sm transition flex items-center gap-1.5 cursor-pointer">
+            <span>🖨️</span>
+            <span class="hidden sm:inline">Print / Save PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Scaffold Bar: Age-Level Toggle + Home-Language Selector + Audio Speed -->
+      <div class="mt-5 pt-4 border-t border-stone-100 flex flex-wrap items-center justify-between gap-3">
+        <!-- Age-Level Toggle -->
+        <div class="inline-flex bg-stone-100 p-1 rounded-2xl border border-stone-200/70" role="group" aria-label="Age Level">
+          <button id="btn-level-kids" type="button" class="px-3.5 py-2 rounded-xl text-sm font-bold transition cursor-pointer">
+            🧒 Kids (K–4)
+          </button>
+          <button id="btn-level-older" type="button" class="px-3.5 py-2 rounded-xl text-sm font-bold transition cursor-pointer">
+            🎓 Older (5+)
+          </button>
+        </div>
+
+        <!-- Home-Language Selector (11 ELL Languages + English Only) -->
+        <div class="flex items-center gap-2">
+          <label for="lang-select" class="text-lg" title="Home Language Support">🌐</label>
+          <select id="lang-select" class="bg-stone-50 border border-stone-200 text-slate-800 text-sm font-semibold rounded-2xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer">
+            <option value="none">English Only</option>
+            <option value="es">Español (Spanish)</option>
+            <option value="ar">العربية (Arabic)</option>
+            <option value="zh">中文 (Mandarin)</option>
+            <option value="uk">Українська (Ukrainian)</option>
+            <option value="vi">Tiếng Việt (Vietnamese)</option>
+            <option value="prs">دری (Dari)</option>
+            <option value="ps">پښتو (Pashto)</option>
+            <option value="fr">Français (French)</option>
+            <option value="pt">Português (Portuguese)</option>
+            <option value="tl">Tagalog</option>
+            <option value="ko">한국어 (Korean)</option>
+          </select>
+        </div>
+
+        <!-- Audio Speed Toggle (Slow 0.75x vs Normal 1.0x) -->
+        <div class="inline-flex bg-stone-100 p-1 rounded-2xl border border-stone-200/70" role="group" aria-label="Reading Speed">
+          <button id="btn-speed-slow" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer">
+            🐢 0.75x
+          </button>
+          <button id="btn-speed-normal" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer">
+            🐇 1.0x
+          </button>
+        </div>
+      </div>
+
+      <!-- Translated Helper Banner (Supports RTL for Arabic, Dari, Pashto) -->
+      <div id="translated-banner" class="hidden mt-3 bg-indigo-50/80 border border-indigo-100 text-indigo-950 px-4 py-2.5 rounded-2xl text-sm font-medium"></div>
+    </header>
+
+    <!-- Step 1: Phonics Pattern Selector -->
+    <section class="mb-6">
+      <div class="flex items-center justify-between mb-2.5 px-1">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Step 1: Choose a Phonics Pattern</h2>
+        <span id="custom-badge" class="hidden bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-0.5 rounded-full">Custom Teacher Lesson</span>
+      </div>
+      <div id="lesson-pills" class="flex flex-wrap gap-2"></div>
+    </section>
+
+    <!-- Step 2: Sound-It-Out Word Blending Cards -->
+    <section class="bg-white rounded-3xl shadow-sm border border-stone-200/80 p-5 sm:p-6 mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700 bg-amber-100 px-2.5 py-1 rounded-lg">Step 2: Sound &amp; Blend Words</span>
+          <h2 id="lesson-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">Short Vowel a (-at, -an, -ap)</h2>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500">Tap each sound tile, then tap <strong>Blend</strong></p>
+      </div>
+
+      <div id="word-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Step 3: Decodable Reading Passage -->
+    <section class="bg-white rounded-3xl shadow-sm border border-stone-200/80 p-5 sm:p-6 mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg">Step 3: Decodable Reading</span>
+          <h2 id="story-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">Pat the Cat</h2>
+        </div>
+
+        <!-- Read Aloud Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-read-story" type="button" class="bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 font-extrabold px-4 py-2.5 rounded-2xl text-sm sm:text-base shadow-sm transition flex items-center gap-2 cursor-pointer">
+            <span id="read-icon">🔊</span>
+            <span id="read-label">Read Story</span>
+          </button>
+          <button id="btn-stop-story" type="button" class="hidden bg-rose-100 hover:bg-rose-200 text-rose-900 font-bold px-3.5 py-2.5 rounded-2xl text-sm transition cursor-pointer">
+            ⏹ Stop
+          </button>
+        </div>
+      </div>
+
+      <!-- Legend for Tappable Words & Sight Words -->
+      <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500 mb-3 bg-stone-50 px-3.5 py-2 rounded-xl border border-stone-100">
+        <span>👆 <strong>Tap any word</strong> in the story to hear &amp; translate it</span>
+        <span><span class="sight-word font-semibold text-slate-700">Dotted underline</span> = High-frequency sight word</span>
+      </div>
+
+      <!-- Interactive Story Text Box -->
+      <div id="story-container" class="bg-[#FAF8F5] border border-stone-200/90 rounded-2xl p-5 sm:p-6 text-xl sm:text-2xl leading-relaxed font-semibold text-slate-900 select-none"></div>
+
+      <!-- Word Inspector Bar (Shows when user taps a word in the story) -->
+      <div id="word-inspector" class="hidden mt-4 bg-amber-50/90 border border-amber-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span id="inspector-emoji" class="text-2xl">🔤</span>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="inspector-word" class="font-extrabold text-lg text-slate-900">cat</span>
+              <span id="inspector-phonemes" class="text-xs font-bold bg-white border border-amber-200 px-2 py-0.5 rounded-lg text-amber-900">c • a • t</span>
+            </div>
+            <p id="inspector-translation" class="text-sm text-slate-700 font-medium"></p>
+          </div>
+        </div>
+        <button id="inspector-speak-btn" type="button" class="bg-white hover:bg-amber-100 border border-amber-300 text-slate-900 font-bold px-3 py-1.5 rounded-xl text-sm transition cursor-pointer">
+          🔊 Hear Again
+        </button>
+      </div>
+
+      <!-- Optional Microphone Read-Aloud Check + Complete Button -->
+      <div class="mt-5 pt-4 border-t border-stone-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-mic-check" type="button" class="bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 font-bold px-4 py-2.5 rounded-2xl text-sm transition flex items-center gap-2 cursor-pointer">
+            <span>🎙️</span>
+            <span id="mic-btn-label">Practice Reading Aloud</span>
+          </button>
+          <span id="mic-feedback" class="text-sm font-semibold text-slate-600"></span>
+        </div>
+
+        <button id="btn-complete-lesson" type="button" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold px-5 py-2.5 rounded-2xl text-sm sm:text-base shadow-sm transition flex items-center gap-2 cursor-pointer">
+          <span>⭐</span>
+          <span>I Read It! (+1 Star)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Hidden Teacher Drawer -->
+    <footer class="mt-8">
+      <div class="text-center">
+        <button id="toggle-teacher-btn" type="button" class="text-xs font-bold text-slate-400 hover:text-slate-600 px-3 py-1.5 rounded-xl transition cursor-pointer">
+          👩‍🏫 Teacher Customize &amp; Class Link
+        </button>
+      </div>
+
+      <div id="teacher-drawer" class="hidden mt-3 bg-white rounded-3xl border border-stone-200 shadow-sm p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-extrabold text-lg text-slate-900 flex items-center gap-2">
+            <span>👩‍🏫</span>
+            <span>Teacher Lesson Customizer</span>
+          </h3>
+          <span class="text-xs text-slate-500">Creates a shareable link for Google Classroom / Seesaw</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Phonics Focus Title</label>
+            <input id="t-focus" type="text" placeholder="e.g., Short o (-ot / -op)" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Story Title</label>
+            <input id="t-title" type="text" placeholder="e.g., Bob the Dog" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">
+            Target Words (comma-separated, use hyphens for sounds, optional emoji after colon)
+          </label>
+          <input id="t-words" type="text" placeholder="e.g., d-o-g:🐕, h-o-t:☀️, p-o-t:🍲, h-o-p:🐇, t-o-p:🔝, m-o-p:🧹" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        </div>
+
+        <div class="mb-4">
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Decodable Passage</label>
+          <textarea id="t-story" rows="3" placeholder="Bob is a big dog. Bob can hop on a mat. It is hot in the sun." class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="t-apply-btn" type="button" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2.5 rounded-2xl text-sm transition cursor-pointer">
+            Preview Custom Lesson
+          </button>
+          <button id="t-copy-link-btn" type="button" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold px-4 py-2.5 rounded-2xl text-sm transition flex items-center gap-1.5 cursor-pointer">
+            <span>🔗</span>
+            <span>Copy Class Link</span>
+          </button>
+          <button id="t-reset-btn" type="button" class="text-xs font-bold text-slate-500 hover:text-rose-600 px-3 py-2 cursor-pointer">
+            Reset Built-in Lessons
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Print / Save PDF Worksheet & Student Progress Report Modal -->
+  <div id="print-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 shadow-xl">
+      <!-- Top Modal Controls (Hidden when printing) -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-4 mb-4 no-print">
+        <div class="inline-flex bg-stone-100 p-1 rounded-2xl border border-stone-200/80" role="tablist">
+          <button id="tab-print-report" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-900 shadow-sm transition cursor-pointer">
+            📊 Student Progress Report
+          </button>
+          <button id="tab-print-worksheet" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+            📝 Blank Lesson Worksheet
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="trigger-print-btn" type="button" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-sm shadow-sm transition cursor-pointer">
+            🖨️ Print / Save as PDF
+          </button>
+          <button id="close-print-btn" type="button" class="bg-stone-100 hover:bg-stone-200 text-slate-700 font-bold px-3 py-2 rounded-xl text-sm transition cursor-pointer">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Student Name & Shared Device Reset Bar (Hidden when printing) -->
+      <div class="no-print bg-stone-50 border border-stone-200/80 rounded-2xl p-3.5 mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-1 min-w-[220px]">
+          <label for="report-student-name" class="text-xs font-extrabold uppercase tracking-wider text-slate-600 whitespace-nowrap">
+            Student Name:
+          </label>
+          <input id="report-student-name" type="text" placeholder="Type student name for PDF..." class="w-full bg-white border border-stone-300 rounded-xl px-3 py-1.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        </div>
+
+        <div id="reset-log-controls" class="flex items-center gap-2">
+          <button id="btn-reset-log-step1" type="button" class="text-xs font-bold text-rose-700 hover:bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-xl transition cursor-pointer">
+            🗑️ Clear Student Session Log
+          </button>
+          <div id="reset-log-confirm-group" class="hidden flex items-center gap-1.5">
+            <span class="text-xs font-bold text-rose-800">Clear all progress?</span>
+            <button id="btn-reset-log-confirm" type="button" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold px-2.5 py-1.5 rounded-lg cursor-pointer">
+              Yes, Clear
+            </button>
+            <button id="btn-reset-log-cancel" type="button" class="bg-stone-200 hover:bg-stone-300 text-slate-800 text-xs font-bold px-2.5 py-1.5 rounded-lg cursor-pointer">
+              Cancel
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Printable Area (Prints cleanly on standard Letter paper) -->
+      <div id="print-area" class="text-slate-900">
+
+        <!-- VIEW A: STUDENT PROGRESS REPORT (Default) -->
+        <div id="print-view-report">
+          <div class="flex flex-wrap justify-between items-end border-b-2 border-slate-800 pb-3 mb-5 gap-4">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Beginning ELL Phonics &amp; Decodable Reading</p>
+              <h2 class="text-2xl font-extrabold mt-0.5 text-slate-900">Student Practice &amp; Progress Report</h2>
+              <p id="r-meta-line" class="text-xs font-semibold text-slate-600 mt-1">Level: Kids (K–4) • Home Language: English Only</p>
+            </div>
+            <div class="text-sm text-right">
+              <p class="font-bold">Student: <span id="r-student-display" class="font-extrabold underline decoration-slate-400 underline-offset-4">_______________________</span></p>
+              <p class="mt-1.5 text-slate-700">Date: <span id="r-date-display" class="font-semibold"></span></p>
+            </div>
+          </div>
+
+          <!-- 4-Stat Summary Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+            <div class="border border-slate-300 rounded-xl p-3 text-center bg-amber-50/40">
+              <div id="r-stat-stars" class="text-2xl font-black text-slate-900">0 ⭐</div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-600 mt-1">Total Stars Earned</div>
+            </div>
+            <div class="border border-slate-300 rounded-xl p-3 text-center">
+              <div id="r-stat-patterns" class="text-2xl font-black text-slate-900">0</div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-600 mt-1">Patterns Practiced</div>
+            </div>
+            <div class="border border-slate-300 rounded-xl p-3 text-center">
+              <div id="r-stat-words" class="text-2xl font-black text-slate-900">0</div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-600 mt-1">Words Blended</div>
+            </div>
+            <div class="border border-slate-300 rounded-xl p-3 text-center">
+              <div id="r-stat-stories" class="text-2xl font-black text-slate-900">0</div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-600 mt-1">Stories Read / Done</div>
+            </div>
+          </div>
+
+          <!-- Detailed Activity Log Table -->
+          <div class="mb-5">
+            <h3 class="font-bold text-xs uppercase tracking-wider text-slate-600 mb-2.5">Session Activity Breakdown by Phonics Pattern</h3>
+            <div class="border border-slate-300 rounded-xl overflow-hidden">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-100 border-b border-slate-300 text-slate-700">
+                    <th class="py-2.5 px-3 font-extrabold">Phonics Pattern</th>
+                    <th class="py-2.5 px-3 font-extrabold">Words Sounded &amp; Blended</th>
+                    <th class="py-2.5 px-3 font-extrabold">Story Status</th>
+                    <th class="py-2.5 px-3 font-extrabold">Read-Aloud Speech Check</th>
+                  </tr>
+                </thead>
+                <tbody id="r-activity-tbody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Teacher Note / Signature Footer -->
+          <div class="mt-6 pt-3 border-t border-slate-300 flex flex-wrap justify-between items-center text-xs text-slate-600 gap-4">
+            <span>Generated offline via Beginning ELL Practice Suite</span>
+            <span>Teacher / Family Initials: ________________________</span>
+          </div>
+        </div>
+
+        <!-- VIEW B: BLANK LESSON WORKSHEET -->
+        <div id="print-view-worksheet" class="hidden">
+          <div class="flex justify-between items-end border-b-2 border-slate-800 pb-3 mb-5">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Phonics &amp; Decodable Reading Practice</p>
+              <h2 id="p-focus" class="text-2xl font-extrabold mt-0.5">Short Vowel a</h2>
+            </div>
+            <div class="text-sm">
+              <p>Name: <span id="w-student-display" class="font-bold">_______________________</span></p>
+              <p class="mt-2">Date: <span id="w-date-display">________________________</span></p>
+            </div>
+          </div>
+
+          <div class="mb-6">
+            <h3 class="font-bold text-sm uppercase tracking-wider text-slate-600 mb-3">Part 1: Tap the Sounds &amp; Read Each Word</h3>
+            <div id="p-words-grid" class="grid grid-cols-3 gap-3"></div>
+          </div>
+
+          <div class="mb-6">
+            <h3 id="p-story-title" class="font-bold text-sm uppercase tracking-wider text-slate-600 mb-2">Part 2: Read the Decodable Story</h3>
+            <div id="p-story-body" class="border border-slate-300 rounded-xl p-4 text-lg leading-loose font-medium"></div>
+          </div>
+
+          <div>
+            <h3 class="font-bold text-sm uppercase tracking-wider text-slate-600 mb-2">Part 3: Write 3 Phonics Words from the Story</h3>
+            <div class="grid grid-cols-3 gap-4 mt-4">
+              <div class="border-b-2 border-slate-400 h-8"></div>
+              <div class="border-b-2 border-slate-400 h-8"></div>
+              <div class="border-b-2 border-slate-400 h-8"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. BUILT-IN PHONICS SCOPE & SEQUENCE (14 PATTERNS: SHORT, LONG, ADVANCED)
+    // =========================================================================
+    const LESSONS = [
+      {
+        id: 'short-a',
+        badge: 'Short a',
+        focusKids: 'Short Vowel a (-at, -an, -ap)',
+        focusOlder: 'Short Vowel /æ/ — CVC Words (-at, -an, -ap)',
+        storyTitleKids: 'Pat the Cat',
+        storyTitleOlder: 'Sam and the Van',
+        words: [
+          { word: 'cat', parts: ['c', 'a', 't'], emoji: '🐱', gloss: { es: 'gato', ar: 'قطة', zh: '猫', uk: 'кіт', vi: 'con mèo', prs: 'پشک', ps: 'پيشو', fr: 'chat', pt: 'gato', tl: 'pusa', ko: '고양이' } },
+          { word: 'hat', parts: ['h', 'a', 't'], emoji: '🎩', gloss: { es: 'sombrero', ar: 'قبعة', zh: '帽子', uk: 'капелюх', vi: 'cái mũ', prs: 'کلاه', ps: 'خولۍ', fr: 'chapeau', pt: 'chapéu', tl: 'sumbrero', ko: '모자' } },
+          { word: 'map', parts: ['m', 'a', 'p'], emoji: '🗺️', gloss: { es: 'mapa', ar: 'خريطة', zh: '地图', uk: 'карта', vi: 'bản đồ', prs: 'نقشه', ps: 'نقشه', fr: 'carte', pt: 'mapa', tl: 'mapa', ko: '지도' } },
+          { word: 'van', parts: ['v', 'a', 'n'], emoji: '🚐', gloss: { es: 'camioneta', ar: 'شاحنة صغيرة', zh: '面包车', uk: 'фургон', vi: 'xe tải nhỏ', prs: 'موتر ون', ps: 'وین موټر', fr: 'camionnette', pt: 'van', tl: 'van', ko: '승합차' } },
+          { word: 'bag', parts: ['b', 'a', 'g'], emoji: '🎒', gloss: { es: 'bolsa / mochila', ar: 'حقيبة', zh: '包', uk: 'сумка', vi: 'cái túi', prs: 'بکس', ps: 'بکس', fr: 'sac', pt: 'bolsa', tl: 'bag', ko: '가방' } },
+          { word: 'man', parts: ['m', 'a', 'n'], emoji: '👨', gloss: { es: 'hombre', ar: 'رجل', zh: '男人', uk: 'чоловік', vi: 'người đàn ông', prs: 'مرد', ps: 'سړی', fr: 'homme', pt: 'homem', tl: 'lalaki', ko: '남자' } }
+        ],
+        storyKids: 'Pat is a fat cat. Pat has a red hat. Pat sat on a mat. A man had a map in a bag. Pat ran to the van!',
+        storyOlder: 'Sam is a man with a tan van. Sam has a map and a big bag. A cat sat on his hat in the van. Sam ran back to grab his bag.'
+      },
+      {
+        id: 'short-e',
+        badge: 'Short e',
+        focusKids: 'Short Vowel e (-ed, -en, -et)',
+        focusOlder: 'Short Vowel /ɛ/ — CVC Words (-ed, -en, -et)',
+        storyTitleKids: 'Ten Red Hens',
+        storyTitleOlder: 'Ben and the Jet',
+        words: [
+          { word: 'bed', parts: ['b', 'e', 'd'], emoji: '🛏️', gloss: { es: 'cama', ar: 'سرير', zh: '床', uk: 'ліжко', vi: 'cái giường', prs: 'تخت خواب', ps: 'کټ', fr: 'lit', pt: 'cama', tl: 'kama', ko: '침대' } },
+          { word: 'hen', parts: ['h', 'e', 'n'], emoji: '🐔', gloss: { es: 'gallina', ar: 'دجاجة', zh: '母鸡', uk: 'курка', vi: 'gà mái', prs: 'ماکیان', ps: 'چرګه', fr: 'poule', pt: 'galinha', tl: 'inahin', ko: '암탉' } },
+          { word: 'pen', parts: ['p', 'e', 'n'], emoji: '🖊️', gloss: { es: 'bolígrafo', ar: 'قلم', zh: '钢笔', uk: 'ручка', vi: 'cây bút', prs: 'قلم', ps: 'قلم', fr: 'stylo', pt: 'caneta', tl: 'panulat', ko: '펜' } },
+          { word: 'net', parts: ['n', 'e', 't'], emoji: '🥅', gloss: { es: 'red', ar: 'شبكة', zh: '网', uk: 'сітка', vi: 'cái lưới', prs: 'جال', ps: 'جال', fr: 'filet', pt: 'rede', tl: 'lambat', ko: '그물' } },
+          { word: 'jet', parts: ['j', 'e', 't'], emoji: '✈️', gloss: { es: 'avión', ar: 'طائرة نفاثة', zh: '喷气式飞机', uk: 'літак', vi: 'máy bay', prs: 'طیاره', ps: 'الوتکه', fr: 'avion', pt: 'jato', tl: 'eroplano', ko: '제트기' } },
+          { word: 'wet', parts: ['w', 'e', 't'], emoji: '💧', gloss: { es: 'mojado', ar: 'مبلل', zh: '湿的', uk: 'мокрий', vi: 'ướt', prs: 'تر', ps: 'لوند', fr: 'mouillé', pt: 'molhado', tl: 'basa', ko: '젖은' } }
+        ],
+        storyKids: 'Ten red hens sat in a pen. One hen got wet in the net. Ben fed the hens and went to bed.',
+        storyOlder: 'Ben met Ted at the jet. Ted had a red pen and a big net. When it got wet, Ben set his bag on the bed.'
+      },
+      {
+        id: 'short-i',
+        badge: 'Short i',
+        focusKids: 'Short Vowel i (-ig, -in, -it)',
+        focusOlder: 'Short Vowel /ɪ/ — CVC Words (-ig, -in, -it)',
+        storyTitleKids: 'Tim the Pig',
+        storyTitleOlder: 'A Trip with Tim',
+        words: [
+          { word: 'pig', parts: ['p', 'i', 'g'], emoji: '🐷', gloss: { es: 'cerdo', ar: 'خنزير', zh: '猪', uk: 'свиня', vi: 'con lợn', prs: 'خوک', ps: 'خوګ', fr: 'cochon', pt: 'porco', tl: 'baboy', ko: '돼지' } },
+          { word: 'sit', parts: ['s', 'i', 't'], emoji: '🪑', gloss: { es: 'sentarse', ar: 'يجلس', zh: '坐', uk: 'сидіти', vi: 'ngồi', prs: 'نشستن', ps: 'کښېناستل', fr: 's’asseoir', pt: 'sentar', tl: 'umupo', ko: '앉다' } },
+          { word: 'pin', parts: ['p', 'i', 'n'], emoji: '📌', gloss: { es: 'alfiler', ar: 'دبوس', zh: '别针', uk: 'шпилька', vi: 'cái ghim', prs: 'سنجاق', ps: 'سنجاق', fr: 'épingle', pt: 'alfinete', tl: 'aspili', ko: '핀' } },
+          { word: 'dig', parts: ['d', 'i', 'g'], emoji: '🪏', gloss: { es: 'cavar', ar: 'يحفر', zh: '挖', uk: 'копати', vi: 'đào', prs: 'کندن', ps: 'کیندل', fr: 'creuser', pt: 'cavar', tl: 'maghukay', ko: '파다' } },
+          { word: 'bin', parts: ['b', 'i', 'n'], emoji: '🗑️', gloss: { es: 'contenedor', ar: 'سلة', zh: '箱子', uk: 'кошик', vi: 'thùng', prs: 'سبد', ps: 'ټوکرۍ', fr: 'bac', pt: 'cesto', tl: 'basurahan', ko: '통' } },
+          { word: 'win', parts: ['w', 'i', 'n'], emoji: '🏆', gloss: { es: 'ganar', ar: 'يفوز', zh: '赢', uk: 'перемагати', vi: 'chiến thắng', prs: 'برنده شدن', ps: 'ګټل', fr: 'gagner', pt: 'vencer', tl: 'manalo', ko: '이기다' } }
+        ],
+        storyKids: 'Tim is a big pig. Tim can dig in a pit. Look! A tin pin is in the bin. Tim did a jig to win!',
+        storyOlder: 'Kim and Tim fix a big tin bin. Tim can dig in the pit with a stick. Kim found a pin and a lid. Both kids grin when they win.'
+      },
+      {
+        id: 'short-o',
+        badge: 'Short o',
+        focusKids: 'Short Vowel o (-og, -ot, -op)',
+        focusOlder: 'Short Vowel /ɑ/ — CVC Words (-og, -ot, -op)',
+        storyTitleKids: 'Bob the Dog',
+        storyTitleOlder: 'The Hot Pot',
+        words: [
+          { word: 'dog', parts: ['d', 'o', 'g'], emoji: '🐕', gloss: { es: 'perro', ar: 'كلب', zh: '狗', uk: 'собака', vi: 'con chó', prs: 'سگ', ps: 'سپی', fr: 'chien', pt: 'cachorro', tl: 'aso', ko: '개' } },
+          { word: 'pot', parts: ['p', 'o', 't'], emoji: '🍲', gloss: { es: 'olla', ar: 'قدر', zh: '锅', uk: 'каструля', vi: 'cái nồi', prs: 'دیگ', ps: 'دیګ', fr: 'marmite', pt: 'panela', tl: 'kaldero', ko: '냄비' } },
+          { word: 'hop', parts: ['h', 'o', 'p'], emoji: '🐇', gloss: { es: 'saltar', ar: 'يقفز', zh: '跳', uk: 'стрибати', vi: 'nhảy', prs: 'خیز زدن', ps: 'ټوپ وهل', fr: 'sauter', pt: 'pular', tl: 'lumundag', ko: '깡충 뛰다' } },
+          { word: 'box', parts: ['b', 'o', 'x'], emoji: '📦', gloss: { es: 'caja', ar: 'صندوق', zh: '盒子', uk: 'коробка', vi: 'cái hộp', prs: 'جعبه', ps: 'بکس', fr: 'boîte', pt: 'caixa', tl: 'kahon', ko: '상자' } },
+          { word: 'hot', parts: ['h', 'o', 't'], emoji: '☀️', gloss: { es: 'caliente', ar: 'حار', zh: '热的', uk: 'гарячий', vi: 'nóng', prs: 'گرم', ps: 'تود', fr: 'chaud', pt: 'quente', tl: 'mainit', ko: '뜨거운' } },
+          { word: 'mop', parts: ['m', 'o', 'p'], emoji: '🧹', gloss: { es: 'trapeador', ar: 'ممسحة', zh: '拖把', uk: 'швабра', vi: 'cây lau nhà', prs: 'تی', ps: 'جارو', fr: 'serpillière', pt: 'esfregão', tl: 'mop', ko: '대걸레' } }
+        ],
+        storyKids: 'Bob is a big dog. Bob can hop on a log. It is hot! Bob got a mop and a box. Good job, Bob!',
+        storyOlder: 'Tom put a hot pot on top of the stove. His dog Spot did not hop on the box. Tom got a mop to clean a drop on the floor.'
+      },
+      {
+        id: 'short-u',
+        badge: 'Short u',
+        focusKids: 'Short Vowel u (-ug, -un, -up)',
+        focusOlder: 'Short Vowel /ʌ/ — CVC Words (-ug, -un, -up)',
+        storyTitleKids: 'A Bug on a Rug',
+        storyTitleOlder: 'Fun in the Sun',
+        words: [
+          { word: 'bug', parts: ['b', 'u', 'g'], emoji: '🐞', gloss: { es: 'insecto', ar: 'حشرة', zh: '虫子', uk: 'жук', vi: 'con bọ', prs: 'حشره', ps: 'حشره', fr: 'insecte', pt: 'inseto', tl: 'kulisap', ko: '벌레' } },
+          { word: 'sun', parts: ['s', 'u', 'n'], emoji: '🌞', gloss: { es: 'sol', ar: 'شمس', zh: '太阳', uk: 'сонце', vi: 'mặt trời', prs: 'آفتاب', ps: 'لمر', fr: 'soleil', pt: 'sol', tl: 'araw', ko: '태양' } },
+          { word: 'cup', parts: ['c', 'u', 'p'], emoji: '🥤', gloss: { es: 'taza / vaso', ar: 'كوب', zh: '杯子', uk: 'чашка', vi: 'cái cốc', prs: 'پیاله', ps: 'پیاله', fr: 'tasse', pt: 'copo', tl: 'tasa', ko: '컵' } },
+          { word: 'rug', parts: ['r', 'u', 'g'], emoji: '🧶', gloss: { es: 'alfombra', ar: 'سجادة', zh: '地毯', uk: 'килим', vi: 'tấm thảm', prs: 'قالینچه', ps: 'غالۍ', fr: 'tapis', pt: 'tapete', tl: 'alpombra', ko: '깔개' } },
+          { word: 'bus', parts: ['b', 'u', 's'], emoji: '🚌', gloss: { es: 'autobús', ar: 'حافلة', zh: '公共汽车', uk: 'автобус', vi: 'xe buýt', prs: 'بس', ps: 'بس', fr: 'bus', pt: 'ônibus', tl: 'bus', ko: '버스' } },
+          { word: 'run', parts: ['r', 'u', 'n'], emoji: '🏃', gloss: { es: 'correr', ar: 'يجري', zh: '跑', uk: 'бігти', vi: 'chạy', prs: 'دویدن', ps: 'منډه وهل', fr: 'courir', pt: 'correr', tl: 'tumakbo', ko: '달리다' } }
+        ],
+        storyKids: 'A little bug sat on a rug. The sun is up! Gus can run to the big bus with his red cup.',
+        storyOlder: 'Gus took a cup of water on the bus. After lunch in the warm sun, Gus and his pup run back to sit on the rug.'
+      },
+      {
+        id: 'long-a',
+        badge: 'Long a (a_e / ai / ay)',
+        focusKids: 'Long Vowel a (a_e, ai, ay)',
+        focusOlder: 'Long Vowel /eɪ/ — Silent-e & Vowel Teams (a_e, ai, ay)',
+        storyTitleKids: 'Rainy Day Cake',
+        storyTitleOlder: 'A Train by the Lake',
+        words: [
+          { word: 'cake', parts: ['c', 'a', 'ke'], emoji: '🎂', gloss: { es: 'pastel', ar: 'كعكة', zh: '蛋糕', uk: 'торт', vi: 'bánh ngọt', prs: 'کیک', ps: 'کیک', fr: 'gâteau', pt: 'bolo', tl: 'keyk', ko: '케이크' } },
+          { word: 'rain', parts: ['r', 'ai', 'n'], emoji: '🌧️', gloss: { es: 'lluvia', ar: 'مطر', zh: '雨', uk: 'дощ', vi: 'mưa', prs: 'باران', ps: 'باران', fr: 'pluie', pt: 'chuva', tl: 'ulan', ko: '비' } },
+          { word: 'train', parts: ['tr', 'ai', 'n'], emoji: '🚆', gloss: { es: 'tren', ar: 'قطار', zh: '火车', uk: 'поїзд', vi: 'tàu hỏa', prs: 'قطار', ps: 'اورګاډی', fr: 'train', pt: 'trem', tl: 'tren', ko: '기차' } },
+          { word: 'day', parts: ['d', 'ay'], emoji: '🌤️', gloss: { es: 'día', ar: 'يوم', zh: '天 / 白天', uk: 'день', vi: 'ngày', prs: 'روز', ps: 'ورځ', fr: 'jour', pt: 'dia', tl: 'araw', ko: '낮 / 날' } },
+          { word: 'lake', parts: ['l', 'a', 'ke'], emoji: '🏞️', gloss: { es: 'lago', ar: 'بحيرة', zh: '湖', uk: 'озеро', vi: 'hồ', prs: 'جهیل', ps: 'جهیل', fr: 'lac', pt: 'lago', tl: 'lawa', ko: '호수' } },
+          { word: 'play', parts: ['pl', 'ay'], emoji: '🎲', gloss: { es: 'jugar', ar: 'يلعب', zh: '玩', uk: 'грати', vi: 'chơi', prs: 'بازی کردن', ps: 'لوبه کول', fr: 'jouer', pt: 'brincar', tl: 'maglaro', ko: '놀다' } }
+        ],
+        storyKids: 'Today is a gray day with rain. Kate and Jay stay inside to play a game and eat sweet cake.',
+        storyOlder: 'Jake and Maya took a fast train to the lake. When the rain stopped, they stayed all day to play and share a cake.'
+      },
+      {
+        id: 'long-e',
+        badge: 'Long e (ee / ea)',
+        focusKids: 'Long Vowel e (ee, ea)',
+        focusOlder: 'Long Vowel /iː/ — Vowel Teams (ee, ea)',
+        storyTitleKids: 'A Green Tree',
+        storyTitleOlder: 'Read Under the Tree',
+        words: [
+          { word: 'tree', parts: ['tr', 'ee'], emoji: '🌳', gloss: { es: 'árbol', ar: 'شجرة', zh: '树', uk: 'дерево', vi: 'cái cây', prs: 'درخت', ps: 'ونه', fr: 'arbre', pt: 'árvore', tl: 'puno', ko: '나무' } },
+          { word: 'seed', parts: ['s', 'ee', 'd'], emoji: '🌱', gloss: { es: 'semilla', ar: 'بذرة', zh: '种子', uk: 'насіння', vi: 'hạt giống', prs: 'تخم', ps: 'تخم', fr: 'graine', pt: 'semente', tl: 'buto', ko: '씨앗' } },
+          { word: 'read', parts: ['r', 'ea', 'd'], emoji: '📖', gloss: { es: 'leer', ar: 'يقرأ', zh: '读', uk: 'читати', vi: 'đọc', prs: 'خواندن', ps: 'لوستل', fr: 'lire', pt: 'ler', tl: 'magbasa', ko: '읽다' } },
+          { word: 'eat', parts: ['ea', 't'], emoji: '🍎', gloss: { es: 'comer', ar: 'يأكل', zh: '吃', uk: 'їсти', vi: 'ăn', prs: 'خوردن', ps: 'خوړل', fr: 'manger', pt: 'comer', tl: 'kumain', ko: '먹다' } },
+          { word: 'feet', parts: ['f', 'ee', 't'], emoji: '🦶', gloss: { es: 'pies', ar: 'أقدام', zh: '脚', uk: 'ноги', vi: 'bàn chân', prs: 'پاها', ps: 'پښې', fr: 'pieds', pt: 'pés', tl: 'mga paa', ko: '발' } },
+          { word: 'green', parts: ['gr', 'ee', 'n'], emoji: '🌿', gloss: { es: 'verde', ar: 'أخضر', zh: '绿色', uk: 'зелений', vi: 'màu xanh lá', prs: 'سبز', ps: 'زرغون', fr: 'vert', pt: 'verde', tl: 'berde', ko: '초록색' } }
+        ],
+        storyKids: 'We plant a small seed by a big green tree. Lee sits with bare feet to eat a peach and read.',
+        storyOlder: 'Each week, Dean and Lee plant seeds near the green creek. After they eat lunch, they rest their feet and read.'
+      },
+      {
+        id: 'long-i',
+        badge: 'Long i (i_e / igh / y)',
+        focusKids: 'Long Vowel i (i_e, igh, y)',
+        focusOlder: 'Long Vowel /aɪ/ — Silent-e, igh & Final -y',
+        storyTitleKids: 'Bike Ride at Night',
+        storyTitleOlder: 'Bright Light in the Sky',
+        words: [
+          { word: 'bike', parts: ['b', 'i', 'ke'], emoji: '🚲', gloss: { es: 'bicicleta', ar: 'دراجة', zh: '自行车', uk: 'велосипед', vi: 'xe đạp', prs: 'بایسکل', ps: 'بایسکل', fr: 'vélo', pt: 'bicicleta', tl: 'bisikleta', ko: '자전거' } },
+          { word: 'time', parts: ['t', 'i', 'me'], emoji: '⏰', gloss: { es: 'tiempo / hora', ar: 'وقت', zh: '时间', uk: 'час', vi: 'thời gian', prs: 'وقت', ps: 'وخت', fr: 'temps', pt: 'tempo', tl: 'oras', ko: '시간' } },
+          { word: 'smile', parts: ['sm', 'i', 'le'], emoji: '😊', gloss: { es: 'sonrisa', ar: 'ابتسامة', zh: '微笑', uk: 'усмішка', vi: 'nụ cười', prs: 'لبخند', ps: 'موسکا', fr: 'sourire', pt: 'sorriso', tl: 'ngiti', ko: '미소' } },
+          { word: 'light', parts: ['l', 'igh', 't'], emoji: '💡', gloss: { es: 'luz', ar: 'ضوء', zh: '光 / 灯', uk: 'світло', vi: 'ánh sáng', prs: 'روشنی', ps: 'رڼا', fr: 'lumière', pt: 'luz', tl: 'ilaw', ko: '빛' } },
+          { word: 'night', parts: ['n', 'igh', 't'], emoji: '🌙', gloss: { es: 'noche', ar: 'ليل', zh: '夜晚', uk: 'ніч', vi: 'ban đêm', prs: 'شب', ps: 'شپه', fr: 'nuit', pt: 'noite', tl: 'gabi', ko: '밤' } },
+          { word: 'sky', parts: ['sk', 'y'], emoji: '🌌', gloss: { es: 'cielo', ar: 'سماء', zh: '天空', uk: 'небо', vi: 'bầu trời', prs: 'آسمان', ps: 'اسمان', fr: 'ciel', pt: 'céu', tl: 'langit', ko: '하늘' } }
+        ],
+        storyKids: 'Mike rides his bike before night. Look high in the sky! A bright white light makes Mike smile.',
+        storyOlder: 'It is time to ride our bikes home before night. High above, a bright light shines in the clear sky with a smile.'
+      },
+      {
+        id: 'long-o',
+        badge: 'Long o (o_e / oa / ow)',
+        focusKids: 'Long Vowel o (o_e, oa, ow)',
+        focusOlder: 'Long Vowel /oʊ/ — Silent-e & Vowel Teams (o_e, oa, ow)',
+        storyTitleKids: 'A Boat in the Snow',
+        storyTitleOlder: 'The Road Home',
+        words: [
+          { word: 'home', parts: ['h', 'o', 'me'], emoji: '🏠', gloss: { es: 'casa / hogar', ar: 'منزل', zh: '家', uk: 'дім', vi: 'nhà', prs: 'خانه', ps: 'کور', fr: 'maison', pt: 'casa', tl: 'tahanan', ko: '집' } },
+          { word: 'boat', parts: ['b', 'oa', 't'], emoji: '⛵', gloss: { es: 'bote / barco', ar: 'قارب', zh: '小船', uk: 'човен', vi: 'con thuyền', prs: 'قایق', ps: 'کښتۍ', fr: 'bateau', pt: 'barco', tl: 'bangka', ko: '보트' } },
+          { word: 'coat', parts: ['c', 'oa', 't'], emoji: '🧥', gloss: { es: 'abrigo', ar: 'معطف', zh: '外套', uk: 'пальто', vi: 'áo khoác', prs: 'بالاپوش', ps: 'کوټ', fr: 'manteau', pt: 'casaco', tl: 'amerikana', ko: '코트' } },
+          { word: 'road', parts: ['r', 'oa', 'd'], emoji: '🛣️', gloss: { es: 'carretera / camino', ar: 'طريق', zh: '道路', uk: 'дорога', vi: 'con đường', prs: 'سرک', ps: 'سړک', fr: 'route', pt: 'estrada', tl: 'kalsada', ko: '도로' } },
+          { word: 'snow', parts: ['sn', 'ow'], emoji: '❄️', gloss: { es: 'nieve', ar: 'ثلج', zh: '雪', uk: 'сніг', vi: 'tuyết', prs: 'برف', ps: 'واوره', fr: 'neige', pt: 'neve', tl: 'niyebe', ko: '눈' } },
+          { word: 'note', parts: ['n', 'o', 'te'], emoji: '📝', gloss: { es: 'nota', ar: 'ملاحظة', zh: '便条', uk: 'записка', vi: 'ghi chú', prs: 'یادداشت', ps: 'یادښت', fr: 'note', pt: 'bilhete', tl: 'tala', ko: '쪽지' } }
+        ],
+        storyKids: 'Jo puts on a warm coat in the snow. She walks down the road to her boat and finds a note at home.',
+        storyOlder: 'Cole wore his thick coat as snow fell on the road. He tied his boat at the cove and wrote a note at home.'
+      },
+      {
+        id: 'long-u',
+        badge: 'Long u (u_e / oo / ue)',
+        focusKids: 'Long Vowel u (u_e, oo, ue)',
+        focusOlder: 'Long Vowel /uː/ & /juː/ — Silent-e & Teams (u_e, oo, ue)',
+        storyTitleKids: 'Blue Moon Tune',
+        storyTitleOlder: 'Soup Under the Moon',
+        words: [
+          { word: 'cube', parts: ['c', 'u', 'be'], emoji: '🧊', gloss: { es: 'cubo', ar: 'مكعب', zh: '立方体 / 冰块', uk: 'куб', vi: 'khối lập phương', prs: 'مکعب', ps: 'مکعب', fr: 'cube', pt: 'cubo', tl: 'kubiko', ko: '정육면체' } },
+          { word: 'mule', parts: ['m', 'u', 'le'], emoji: '🫏', gloss: { es: 'mula', ar: 'بغل', zh: '骡子', uk: 'мул', vi: 'con la', prs: 'قاطر', ps: 'قچر', fr: 'mulet', pt: 'mula', tl: 'mula', ko: '노새' } },
+          { word: 'moon', parts: ['m', 'oo', 'n'], emoji: '🌕', gloss: { es: 'luna', ar: 'قمر', zh: '月亮', uk: 'місяць', vi: 'mặt trăng', prs: 'مهتاب', ps: 'سپوږمۍ', fr: 'lune', pt: 'lua', tl: 'buwan', ko: '달' } },
+          { word: 'spoon', parts: ['sp', 'oo', 'n'], emoji: '🥄', gloss: { es: 'cuchara', ar: 'ملعقة', zh: '勺子', uk: 'ложка', vi: 'cái thìa', prs: 'قاشق', ps: 'کاچوغه', fr: 'cuillère', pt: 'colher', tl: 'kutsara', ko: '숟가락' } },
+          { word: 'blue', parts: ['bl', 'ue'], emoji: '🔵', gloss: { es: 'azul', ar: 'أزرق', zh: '蓝色', uk: 'синій', vi: 'màu xanh dương', prs: 'آبی', ps: 'شین', fr: 'bleu', pt: 'azul', tl: 'asul', ko: '파란색' } },
+          { word: 'flute', parts: ['fl', 'u', 'te'], emoji: '🪈', gloss: { es: 'flauta', ar: 'ناي', zh: '长笛', uk: 'флейта', vi: 'ống sáo', prs: 'نی', ps: 'شپېلۍ', fr: 'flûte', pt: 'flauta', tl: 'plawta', ko: '플루트' } }
+        ],
+        storyKids: 'June plays a tune on her blue flute under the bright moon. A cute mule eats cool food with a spoon!',
+        storyOlder: 'In June, Luke used a silver spoon to stir cool soup. Later, he played a tune on his blue flute beneath the full moon.'
+      },
+      {
+        id: 'blends',
+        badge: 'Blends (bl / tr / st / gr)',
+        focusKids: 'Consonant Blends (bl, tr, st, gr)',
+        focusOlder: 'Initial Consonant Blends (bl, tr, st, gr, fl, pl)',
+        storyTitleKids: 'A Frog by the Tree',
+        storyTitleOlder: 'A Plan Under the Stars',
+        words: [
+          { word: 'frog', parts: ['fr', 'o', 'g'], emoji: '🐸', gloss: { es: 'rana', ar: 'ضفدع', zh: '青蛙', uk: 'жаба', vi: 'con ếch', prs: 'بقه', ps: 'چونګښه', fr: 'grenouille', pt: 'sapo', tl: 'palaka', ko: '개구리' } },
+          { word: 'tree', parts: ['tr', 'ee'], emoji: '🌳', gloss: { es: 'árbol', ar: 'شجرة', zh: '树', uk: 'дерево', vi: 'cái cây', prs: 'درخت', ps: 'ونه', fr: 'arbre', pt: 'árvore', tl: 'puno', ko: '나무' } },
+          { word: 'star', parts: ['st', 'ar'], emoji: '⭐', gloss: { es: 'estrella', ar: 'نجمة', zh: '星星', uk: 'зірка', vi: 'ngôi sao', prs: 'ستاره', ps: 'ستوری', fr: 'étoile', pt: 'estrela', tl: 'bituin', ko: '별' } },
+          { word: 'blue', parts: ['bl', 'ue'], emoji: '🔵', gloss: { es: 'azul', ar: 'أزرق', zh: '蓝色', uk: 'синій', vi: 'màu xanh dương', prs: 'آبی', ps: 'شین', fr: 'bleu', pt: 'azul', tl: 'asul', ko: '파란색' } },
+          { word: 'grin', parts: ['gr', 'i', 'n'], emoji: '😁', gloss: { es: 'sonrisa amplia', ar: 'ابتسامة عريضة', zh: '露齿笑', uk: 'усмішка', vi: 'cười toe toét', prs: 'لبخند', ps: 'مسکا', fr: 'grand sourire', pt: 'sorriso', tl: 'ngisi', ko: '활짝 웃음' } },
+          { word: 'plan', parts: ['pl', 'a', 'n'], emoji: '📋', gloss: { es: 'plan', ar: 'خطة', zh: '计划', uk: 'план', vi: 'kế hoạch', prs: 'پلان', ps: 'پلان', fr: 'plan', pt: 'plano', tl: 'plano', ko: '계획' } }
+        ],
+        storyKids: 'A green frog sat by a tall tree. Look up! One bright star is in the blue sky. Fran has a big grin.',
+        storyOlder: 'Brad and Fran made a smart plan to camp by the green tree. They spotted a small frog and saw a bright star in the blue sky.'
+      },
+      {
+        id: 'digraphs',
+        badge: 'Digraphs (sh / ch / th)',
+        focusKids: 'Consonant Digraphs (sh, ch, th)',
+        focusOlder: 'Consonant Digraphs (sh, ch, th) — Two Letters, One Sound',
+        storyTitleKids: 'A Ship and a Fish',
+        storyTitleOlder: 'Lunch at the Shop',
+        words: [
+          { word: 'ship', parts: ['sh', 'i', 'p'], emoji: '🚢', gloss: { es: 'barco', ar: 'سفينة', zh: '船', uk: 'корабель', vi: 'con tàu', prs: 'کشتی', ps: 'کښتۍ', fr: 'navire', pt: 'navio', tl: 'barko', ko: '배' } },
+          { word: 'fish', parts: ['f', 'i', 'sh'], emoji: '🐟', gloss: { es: 'pez / pescado', ar: 'سمكة', zh: '鱼', uk: 'риба', vi: 'con cá', prs: 'ماهی', ps: 'کب', fr: 'poisson', pt: 'peixe', tl: 'isda', ko: '물고기' } },
+          { word: 'chat', parts: ['ch', 'a', 't'], emoji: '💬', gloss: { es: 'charlar', ar: 'يدردش', zh: '聊天', uk: 'спілкуватися', vi: 'trò chuyện', prs: 'گپ زدن', ps: 'خبرې کول', fr: 'discuter', pt: 'conversar', tl: 'mag-usap', ko: '이야기하다' } },
+          { word: 'shop', parts: ['sh', 'o', 'p'], emoji: '🏪', gloss: { es: 'tienda', ar: 'متجر', zh: '商店', uk: 'магазин', vi: 'cửa hàng', prs: 'دکان', ps: 'دوکان', fr: 'boutique', pt: 'loja', tl: 'tindahan', ko: '가게' } },
+          { word: 'this', parts: ['th', 'i', 's'], emoji: '👇', gloss: { es: 'este / esta', ar: 'هذا', zh: '这个', uk: 'цей', vi: 'cái này', prs: 'این', ps: 'دا', fr: 'ceci', pt: 'isto', tl: 'ito', ko: '이것' } },
+          { word: 'path', parts: ['p', 'a', 'th'], emoji: '🛤️', gloss: { es: 'camino', ar: 'طريق', zh: '小路', uk: 'стежка', vi: 'con đường', prs: 'راه', ps: 'لاره', fr: 'chemin', pt: 'caminho', tl: 'daan', ko: '길' } }
+        ],
+        storyKids: 'This is a big ship. A fish can swim by the ship. Beth and Chad walk on the path to the shop.',
+        storyOlder: 'Seth and Chad walk down the path to the fish shop. They chat with the chef and check the fresh dish on the shelf.'
+      },
+      {
+        id: 'diphthongs',
+        badge: 'Diphthongs (oi / oy / ou / ow)',
+        focusKids: 'Sliding Vowel Sounds (oi, oy, ou, ow)',
+        focusOlder: 'Diphthongs /ɔɪ/ & /aʊ/ (oi, oy, ou, ow)',
+        storyTitleKids: 'A Coin in the Soil',
+        storyTitleOlder: 'Sounds Around Town',
+        words: [
+          { word: 'coin', parts: ['c', 'oi', 'n'], emoji: '🪙', gloss: { es: 'moneda', ar: 'عملة معدنية', zh: '硬币', uk: 'монета', vi: 'đồng xu', prs: 'سکه', ps: 'سکه', fr: 'pièce', pt: 'moeda', tl: 'barya', ko: '동전' } },
+          { word: 'boy', parts: ['b', 'oy'], emoji: '👦', gloss: { es: 'niño', ar: 'ولد', zh: '男孩', uk: 'хлопчик', vi: 'cậu bé', prs: 'پسر', ps: 'هلک', fr: 'garçon', pt: 'menino', tl: 'batang lalaki', ko: '소년' } },
+          { word: 'cloud', parts: ['cl', 'ou', 'd'], emoji: '☁️', gloss: { es: 'nube', ar: 'سحابة', zh: '云', uk: 'хмара', vi: 'đám mây', prs: 'ابر', ps: 'وريځ', fr: 'nuage', pt: 'nuvem', tl: 'ulap', ko: '구름' } },
+          { word: 'house', parts: ['h', 'ou', 'se'], emoji: '🏡', gloss: { es: 'casa', ar: 'بيت', zh: '房子', uk: 'будинок', vi: 'ngôi nhà', prs: 'خانه', ps: 'کور', fr: 'maison', pt: 'casa', tl: 'bahay', ko: '집' } },
+          { word: 'cow', parts: ['c', 'ow'], emoji: '🐄', gloss: { es: 'vaca', ar: 'بقرة', zh: '奶牛', uk: 'корова', vi: 'con bò', prs: 'گاو', ps: 'غوا', fr: 'vache', pt: 'vaca', tl: 'baka', ko: '소' } },
+          { word: 'town', parts: ['t', 'ow', 'n'], emoji: '🏘️', gloss: { es: 'pueblo / ciudad', ar: 'بلدة', zh: '城镇', uk: 'містечко', vi: 'thị trấn', prs: 'شهرک', ps: 'ښارګوټی', fr: 'ville', pt: 'cidade', tl: 'bayan', ko: '마을' } }
+        ],
+        storyKids: 'Roy is a happy boy. He found a shiny coin in the soil outside his house. A brown cow walked toward town!',
+        storyOlder: 'Joy and Troy walked out of the house under a round white cloud. They heard loud sounds in town and found a gold coin.'
+      },
+      {
+        id: 'r-controlled',
+        badge: 'R-Controlled (ar / or / er)',
+        focusKids: 'Bossy R Vowels (ar, or, er)',
+        focusOlder: 'R-Controlled Vowels (ar, or, er / ir / ur)',
+        storyTitleKids: 'A Trip to the Farm',
+        storyTitleOlder: 'Work at the Park Farm',
+        words: [
+          { word: 'car', parts: ['c', 'ar'], emoji: '🚗', gloss: { es: 'carro / coche', ar: 'سيارة', zh: '汽车', uk: 'автомобіль', vi: 'xe hơi', prs: 'موتر', ps: 'موټر', fr: 'voiture', pt: 'carro', tl: 'kotse', ko: '자동차' } },
+          { word: 'farm', parts: ['f', 'ar', 'm'], emoji: '🚜', gloss: { es: 'granja', ar: 'مزرعة', zh: '农场', uk: 'ферма', vi: 'nông trại', prs: 'مزرعه', ps: 'کرونده', fr: 'ferme', pt: 'fazenda', tl: 'bukid', ko: '농장' } },
+          { word: 'corn', parts: ['c', 'or', 'n'], emoji: '🌽', gloss: { es: 'maíz', ar: 'ذرة', zh: '玉米', uk: 'кукурудза', vi: 'ngô / bắp', prs: 'جواری', ps: 'جوار', fr: 'maïs', pt: 'milho', tl: 'mais', ko: '옥수수' } },
+          { word: 'fork', parts: ['f', 'or', 'k'], emoji: '🍴', gloss: { es: 'tenedor', ar: 'شوكة', zh: '叉子', uk: 'виделка', vi: 'cái nĩa', prs: 'پنجه', ps: 'پنجه', fr: 'fourchette', pt: 'garfo', tl: 'tinidor', ko: '포크' } },
+          { word: 'fern', parts: ['f', 'er', 'n'], emoji: '🪴', gloss: { es: 'helecho', ar: 'سرخس', zh: '蕨类植物', uk: 'папороть', vi: 'cây dương xỉ', prs: 'گیاه سرخس', ps: 'بوټی', fr: 'fougère', pt: 'samambaia', tl: 'pako', ko: '고사리' } },
+          { word: 'park', parts: ['p', 'ar', 'k'], emoji: '🏞️', gloss: { es: 'parque', ar: 'حديقة', zh: '公园', uk: 'парк', vi: 'công viên', prs: 'پارک', ps: 'پارک', fr: 'parc', pt: 'parque', tl: 'parke', ko: '공원' } }
+        ],
+        storyKids: 'Mark drove his red car to the farm. We saw tall corn and a green fern. Then we ate lunch in the park with a fork!',
+        storyOlder: 'Every morning, Carmen parks her car near the north farm. She waters the green ferns, picks fresh corn, and packs a fork for lunch.'
+      }
+    ];
+
+    // High-frequency sight words highlighted with dotted underlines
+    const SIGHT_WORDS = new Set([
+      'a', 'an', 'the', 'is', 'are', 'was', 'were', 'to', 'of', 'in', 'on', 'at', 'by', 'for', 'with',
+      'and', 'or', 'but', 'so', 'he', 'she', 'we', 'they', 'his', 'her', 'their', 'my', 'your',
+      'has', 'have', 'had', 'do', 'does', 'did', 'not', 'be', 'would', 'could', 'look', 'found',
+      'both', 'when', 'from', 'into', 'out', 'eat', 'ate', 'floor', 'our', 'after', 'now', 'see',
+      'today', 'cannot', 'every', 'there', 'what', 'above', 'inside', 'outside', 'toward'
+    ]);
+
+    // Translated instruction banners for 11 home languages
+    const UI_TRANSLATIONS = {
+      es: 'Instrucciones: Toca cada sonido para unir la palabra. Luego lee la historia en voz alta o toca cualquier palabra para escucharla.',
+      ar: 'التعليمات: اضغط على كل صوت لدمج الكلمة. ثم اقرأ القصة بصوت عالٍ أو اضغط على أي كلمة لسماعها.',
+      zh: '说明：点击每个音素拼读单词。然后大声朗读短文，或点击任意单词听发音。',
+      uk: 'Інструкція: Натискайте на кожен звук, щоб скласти слово. Потім прочитайте історію вголос або натисніть на будь-яке слово.',
+      vi: 'Hướng dẫn: Chạm vào từng âm để ghép từ. Sau đó đọc to câu chuyện hoặc chạm vào bất kỳ từ nào để nghe.',
+      prs: 'رهنمایی: روی هر صدا ضربه بزنید تا کلمه ساخته شود. سپس داستان را با صدای بلند بخوانید یا روی هر کلمه بزنید.',
+      ps: 'لارښوونه: د کلمې د جوړولو لپاره پر هر غږ کلیک وکړئ. بیا کیسه په لوړ غږ ولولئ یا پر هره کلمه کلیک وکړئ.',
+      fr: 'Instructions : Appuyez sur chaque son pour fusionner le mot. Lisez ensuite l’histoire à voix haute ou touchez un mot.',
+      pt: 'Instruções: Toque em cada som para juntar a palavra. Depois leia a história em voz alta ou toque em qualquer palavra.',
+      tl: 'Panuto: I-tap ang bawat tunog upang mabuo ang salita. Pagkatapos ay basahin nang malakas ang kuwento.',
+      ko: '안내: 각 소리를 눌러 단어를 합쳐 보세요. 그런 다음 이야기를 소리 내어 읽거나 단어를 눌러 들어보세요.'
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE, SESSION PROGRESS LOG & URL INITIALIZATION
+    // =========================================================================
+    const urlParams = new URLSearchParams(window.location.search);
+
+    const LANG_LABELS = {
+      none: 'English Only',
+      es: 'Spanish (Español)',
+      ar: 'Arabic (العربية)',
+      zh: 'Mandarin Chinese (中文)',
+      uk: 'Ukrainian (Українська)',
+      vi: 'Vietnamese (Tiếng Việt)',
+      prs: 'Dari (دری)',
+      ps: 'Pashto (پښتو)',
+      fr: 'French (Français)',
+      pt: 'Portuguese (Português)',
+      tl: 'Tagalog',
+      ko: 'Korean (한국어)'
+    };
+
+    function getStoredStars() {
+      try {
+        return parseInt(localStorage.getItem('ell_phonics_stars') || '0', 10) || 0;
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function setStoredStars(val) {
+      try {
+        localStorage.setItem('ell_phonics_stars', String(val));
+      } catch (e) {
+        // Ignore storage errors in sandboxed iframes
+      }
+    }
+
+    function getStoredProgress() {
+      try {
+        const raw = localStorage.getItem('ell_phonics_progress');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && parsed.lessons) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        // Ignore storage errors in sandboxed iframes
+      }
+      return {
+        studentName: '',
+        lessons: {}
+      };
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem('ell_phonics_progress', JSON.stringify(sessionProgress));
+      } catch (e) {
+        // Ignore storage errors in sandboxed iframes
+      }
+    }
+
+    let sessionProgress = getStoredProgress();
+
+    let state = {
+      level: urlParams.get('level') === 'older' ? 'older' : 'kids',
+      lang: 'none',
+      speed: 0.75,
+      lessonIndex: 0,
+      stars: getStoredStars(),
+      isReading: false,
+      customLesson: null,
+      printTab: 'report'
+    };
+
+    // Decode Teacher Custom Lesson from URL parameter (?c=...) if present
+    const encodedCustom = urlParams.get('c');
+    if (encodedCustom) {
+      try {
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(encodedCustom))));
+        if (parsed && parsed.words && parsed.story) {
+          state.customLesson = parsed;
+        }
+      } catch (e) {
+        console.warn('Invalid custom lesson link parameter.');
+      }
+    }
+
+    function ensureLessonLog(lessonObj) {
+      const id = lessonObj.id || 'custom';
+      const label = state.level === 'kids' ? lessonObj.focusKids : lessonObj.focusOlder;
+      const storyTitle = state.level === 'kids' ? lessonObj.storyTitleKids : lessonObj.storyTitleOlder;
+      if (!sessionProgress.lessons[id]) {
+        sessionProgress.lessons[id] = {
+          id,
+          label,
+          storyTitle,
+          visitedCount: 0,
+          tappedSounds: [],
+          blendedWords: [],
+          tappedStoryWords: [],
+          storyPlayed: false,
+          storyCompleted: false,
+          starsEarned: 0,
+          transcripts: [],
+          lastUpdated: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        };
+      } else {
+        sessionProgress.lessons[id].label = label;
+        sessionProgress.lessons[id].storyTitle = storyTitle;
+      }
+      return sessionProgress.lessons[id];
+    }
+
+    function logLessonVisit(lessonObj) {
+      const entry = ensureLessonLog(lessonObj);
+      entry.visitedCount += 1;
+      entry.lastUpdated = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      saveProgress();
+    }
+
+    function logPhonemeTap(lessonObj, part) {
+      const entry = ensureLessonLog(lessonObj);
+      if (!entry.tappedSounds.includes(part)) {
+        entry.tappedSounds.push(part);
+      }
+      entry.lastUpdated = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      saveProgress();
+    }
+
+    function logWordBlend(lessonObj, word) {
+      const entry = ensureLessonLog(lessonObj);
+      if (!entry.blendedWords.includes(word)) {
+        entry.blendedWords.push(word);
+      }
+      entry.lastUpdated = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      saveProgress();
+    }
+
+    function logStoryWordTap(lessonObj, word) {
+      const entry = ensureLessonLog(lessonObj);
+      if (word && !entry.tappedStoryWords.includes(word)) {
+        entry.tappedStoryWords.push(word);
+      }
+      entry.lastUpdated = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      saveProgress();
+    }
+
+    function logStoryPlayed(lessonObj) {
+      const entry = ensureLessonLog(lessonObj);
+      entry.storyPlayed = true;
+      entry.lastUpdated = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      saveProgress();
+    }
+
+    function logStoryCompleted(lessonObj) {
+      const entry = ensureLessonLog(lessonObj);
+      entry.storyCompleted = true;
+      entry.starsEarned += 1;
+      entry.lastUpdated = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      saveProgress();
+    }
+
+    function logSpokenTranscript(lessonObj, transcript) {
+      const entry = ensureLessonLog(lessonObj);
+      const clean = (transcript || '').trim();
+      if (clean && !entry.transcripts.includes(clean)) {
+        entry.transcripts.push(clean);
+      }
+      entry.lastUpdated = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      saveProgress();
+    }
+
+    // =========================================================================
+    // 3. TOAST NOTIFICATIONS & WEB SPEECH API HELPERS
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'success'
+        ? 'bg-emerald-800 text-white border-emerald-700'
+        : 'bg-slate-900 text-white border-slate-700';
+      toast.className = `${colors} border px-4 py-2.5 rounded-2xl shadow-lg text-sm font-bold text-center transition-all duration-300 opacity-0 -translate-y-2`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', '-translate-y-2');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    function speakText(text, rate = state.speed, onBoundaryWord = null, onEnd = null) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Speech audio is not supported in this browser.');
+        if (onEnd) onEnd();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = rate;
+      utterance.pitch = 1.0;
+
+      if (onBoundaryWord) {
+        utterance.onboundary = (event) => {
+          if (event.name === 'word') {
+            onBoundaryWord(event.charIndex);
+          }
+        };
+      }
+
+      utterance.onend = () => {
+        if (onEnd) onEnd();
+      };
+
+      utterance.onerror = () => {
+        if (onEnd) onEnd();
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function getActiveLesson() {
+      if (state.customLesson) {
+        return {
+          id: 'custom',
+          badge: 'Class Lesson',
+          focusKids: state.customLesson.focus,
+          focusOlder: state.customLesson.focus,
+          storyTitleKids: state.customLesson.title,
+          storyTitleOlder: state.customLesson.title,
+          words: state.customLesson.words,
+          storyKids: state.customLesson.story,
+          storyOlder: state.customLesson.story
+        };
+      }
+      return LESSONS[state.lessonIndex];
+    }
+
+    // =========================================================================
+    // 4. UI RENDERING FUNCTIONS
+    // =========================================================================
+    function renderAll() {
+      // Apply Kids (Nunito) vs Older (Inter) font family
+      document.body.classList.toggle('kids-mode', state.level === 'kids');
+
+      // Update Age-Level toggle styling
+      const btnKids = document.getElementById('btn-level-kids');
+      const btnOlder = document.getElementById('btn-level-older');
+      if (state.level === 'kids') {
+        btnKids.className = 'px-3.5 py-2 rounded-xl text-sm font-extrabold bg-white text-slate-900 shadow-sm cursor-pointer';
+        btnOlder.className = 'px-3.5 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 cursor-pointer';
+      } else {
+        btnOlder.className = 'px-3.5 py-2 rounded-xl text-sm font-extrabold bg-white text-slate-900 shadow-sm cursor-pointer';
+        btnKids.className = 'px-3.5 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 cursor-pointer';
+      }
+
+      // Update Speed toggle styling
+      const btnSlow = document.getElementById('btn-speed-slow');
+      const btnNorm = document.getElementById('btn-speed-normal');
+      if (state.speed === 0.75) {
+        btnSlow.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-900 shadow-sm cursor-pointer';
+        btnNorm.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 cursor-pointer';
+      } else {
+        btnNorm.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-900 shadow-sm cursor-pointer';
+        btnSlow.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 cursor-pointer';
+      }
+
+      // Update Star counter
+      document.getElementById('star-count').textContent = state.stars;
+
+      // Update Translated Instruction Banner with RTL support
+      const banner = document.getElementById('translated-banner');
+      if (state.lang !== 'none' && UI_TRANSLATIONS[state.lang]) {
+        banner.textContent = UI_TRANSLATIONS[state.lang];
+        banner.dir = ['ar', 'prs', 'ps'].includes(state.lang) ? 'rtl' : 'ltr';
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      // Render Step 1 Lesson Pills
+      const pillsContainer = document.getElementById('lesson-pills');
+      pillsContainer.innerHTML = '';
+      document.getElementById('custom-badge').classList.toggle('hidden', !state.customLesson);
+
+      LESSONS.forEach((lesson, idx) => {
+        const isSelected = !state.customLesson && state.lessonIndex === idx;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = isSelected
+          ? 'bg-slate-900 text-white font-extrabold px-4 py-2 rounded-2xl text-sm shadow-sm transition cursor-pointer'
+          : 'bg-white hover:bg-amber-50 text-slate-700 border border-stone-200 font-bold px-4 py-2 rounded-2xl text-sm transition cursor-pointer';
+        btn.textContent = lesson.badge;
+        btn.onclick = () => {
+          stopStoryAudio();
+          state.customLesson = null;
+          state.lessonIndex = idx;
+          document.getElementById('word-inspector').classList.add('hidden');
+          logLessonVisit(getActiveLesson());
+          renderAll();
+        };
+        pillsContainer.appendChild(btn);
+      });
+
+      // Active Lesson Content
+      const active = getActiveLesson();
+      ensureLessonLog(active);
+      const focusText = state.level === 'kids' ? active.focusKids : active.focusOlder;
+      const storyTitle = state.level === 'kids' ? active.storyTitleKids : active.storyTitleOlder;
+      const storyText = state.level === 'kids' ? active.storyKids : active.storyOlder;
+
+      document.getElementById('lesson-title').textContent = focusText;
+      document.getElementById('story-title').textContent = storyTitle;
+
+      // Render Step 2: Sound-It-Out Word Blending Cards
+      const grid = document.getElementById('word-cards-grid');
+      grid.innerHTML = '';
+      active.words.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'bg-[#FAF8F5] border border-stone-200/90 rounded-2xl p-4 flex flex-col justify-between gap-3';
+
+        const glossText = (state.lang !== 'none' && item.gloss && item.gloss[state.lang])
+          ? item.gloss[state.lang]
+          : '';
+
+        // Top row: Emoji + Full Word + Home-Language Gloss
+        const topRow = document.createElement('div');
+        topRow.className = 'flex items-center justify-between';
+        topRow.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="text-2xl" aria-hidden="true">${item.emoji || '🔤'}</span>
+            <span class="font-extrabold text-lg text-slate-900">${item.word}</span>
+          </div>
+          ${glossText ? `<span class="text-xs font-bold bg-indigo-50 text-indigo-800 px-2.5 py-1 rounded-xl">${glossText}</span>` : ''}
+        `;
+
+        // Middle row: Tappable Phoneme Tiles (Vowels highlighted in amber)
+        const tilesRow = document.createElement('div');
+        tilesRow.className = 'flex items-center justify-center gap-2 my-1';
+        item.parts.forEach((part, pIdx) => {
+          const tile = document.createElement('button');
+          tile.type = 'button';
+          const isVowelPart = /[aeiou]/i.test(part);
+          tile.className = isVowelPart
+            ? 'bg-amber-100 hover:bg-amber-200 active:scale-95 border-2 border-amber-300 text-amber-950 font-black text-xl sm:text-2xl min-w-[3rem] h-12 px-2.5 rounded-xl transition cursor-pointer'
+            : 'bg-white hover:bg-stone-100 active:scale-95 border-2 border-stone-200 text-slate-800 font-black text-xl sm:text-2xl min-w-[3rem] h-12 px-2.5 rounded-xl transition cursor-pointer';
+          tile.textContent = part;
+          tile.title = `Tap sound "${part}"`;
+          tile.onclick = () => {
+            logPhonemeTap(active, part);
+            tile.classList.add('ring-2', 'ring-amber-500');
+            speakText(part, 0.75, null, () => tile.classList.remove('ring-2', 'ring-amber-500'));
+          };
+          tilesRow.appendChild(tile);
+
+          if (pIdx < item.parts.length - 1) {
+            const dot = document.createElement('span');
+            dot.className = 'text-stone-400 font-bold';
+            dot.textContent = '•';
+            tilesRow.appendChild(dot);
+          }
+        });
+
+        // Bottom row: Blend Word Button
+        const blendBtn = document.createElement('button');
+        blendBtn.type = 'button';
+        blendBtn.className = 'w-full bg-white hover:bg-amber-50 active:scale-95 border border-stone-200 text-slate-800 font-bold py-2 rounded-xl text-sm transition flex items-center justify-center gap-1.5 cursor-pointer';
+        blendBtn.innerHTML = `<span>🔊</span><span>Blend: "${item.word}"</span>`;
+        blendBtn.onclick = () => {
+          logWordBlend(active, item.word);
+          card.classList.add('ring-2', 'ring-amber-400');
+          speakText(item.word, state.speed, null, () => card.classList.remove('ring-2', 'ring-amber-400'));
+        };
+
+        card.appendChild(topRow);
+        card.appendChild(tilesRow);
+        card.appendChild(blendBtn);
+        grid.appendChild(card);
+      });
+
+      // Render Step 3: Interactive Story Tokens
+      renderStoryTokens(storyText, active.words);
+
+      // Update Print / Save PDF Modal Preview (Report & Worksheet)
+      renderPrintPreview(focusText, storyTitle, storyText, active.words);
+    }
+
+    function renderStoryTokens(storyText, targetWords) {
+      const container = document.getElementById('story-container');
+      container.innerHTML = '';
+      const targetMap = new Map();
+      targetWords.forEach((w) => targetMap.set(w.word.toLowerCase(), w));
+
+      let charCursor = 0;
+      const parts = storyText.split(/(\s+)/);
+
+      parts.forEach((segment) => {
+        if (/^\s+$/.test(segment)) {
+          container.appendChild(document.createTextNode(segment));
+          charCursor += segment.length;
+          return;
+        }
+        const clean = segment.replace(/^[^a-zA-Z]+|[^a-zA-Z]+$/g, '').toLowerCase();
+        const span = document.createElement('span');
+        span.textContent = segment;
+        span.dataset.start = charCursor;
+        span.dataset.end = charCursor + segment.length;
+        span.className = 'word-token';
+
+        if (SIGHT_WORDS.has(clean)) {
+          span.classList.add('sight-word');
+        }
+
+        span.onclick = () => {
+          logStoryWordTap(getActiveLesson(), clean || segment);
+          document.querySelectorAll('.word-token').forEach((el) => el.classList.remove('active-word'));
+          span.classList.add('active-word');
+          speakText(clean || segment, state.speed, null, () => span.classList.remove('active-word'));
+          inspectWord(clean || segment, targetMap.get(clean));
+        };
+
+        container.appendChild(span);
+        charCursor += segment.length;
+      });
+    }
+
+    function inspectWord(cleanWord, targetObj) {
+      const inspector = document.getElementById('word-inspector');
+      document.getElementById('inspector-word').textContent = cleanWord;
+      document.getElementById('inspector-emoji').textContent = targetObj?.emoji || (SIGHT_WORDS.has(cleanWord) ? '👁️' : '🔤');
+      document.getElementById('inspector-phonemes').textContent = targetObj
+        ? targetObj.parts.join(' • ')
+        : (SIGHT_WORDS.has(cleanWord) ? 'Sight Word' : cleanWord.split('').join(' • '));
+
+      const gloss = (state.lang !== 'none' && targetObj?.gloss?.[state.lang]) ? targetObj.gloss[state.lang] : '';
+      document.getElementById('inspector-translation').textContent = gloss
+        ? `Translation: ${gloss}`
+        : (SIGHT_WORDS.has(cleanWord) ? 'High-frequency sight word' : 'Tap to listen and repeat');
+
+      document.getElementById('inspector-speak-btn').onclick = () => speakText(cleanWord, state.speed);
+      inspector.classList.remove('hidden');
+    }
+
+    function renderPrintPreview(focusText, storyTitle, storyText, words) {
+      // Today's formatted date
+      const todayStr = new Date().toLocaleDateString(undefined, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+
+      const studentNameVal = (sessionProgress.studentName || '').trim();
+      document.getElementById('r-student-display').textContent = studentNameVal || '_______________________';
+      document.getElementById('w-student-display').textContent = studentNameVal || '_______________________';
+      document.getElementById('r-date-display').textContent = todayStr;
+      document.getElementById('w-date-display').textContent = todayStr;
+
+      const levelLabel = state.level === 'kids' ? 'Kids (K–4)' : 'Older (5+)';
+      const langLabel = LANG_LABELS[state.lang] || 'English Only';
+      document.getElementById('r-meta-line').textContent = `Level: ${levelLabel} • Home Language: ${langLabel}`;
+
+      // Calculate Summary Metrics from sessionProgress
+      const entries = Object.values(sessionProgress.lessons);
+      const activeEntries = entries.filter((e) =>
+        e.visitedCount > 0 ||
+        e.blendedWords.length > 0 ||
+        e.tappedSounds.length > 0 ||
+        e.tappedStoryWords.length > 0 ||
+        e.storyPlayed ||
+        e.storyCompleted ||
+        e.transcripts.length > 0
+      );
+
+      const allBlendedSet = new Set();
+      let storiesDoneCount = 0;
+      activeEntries.forEach((e) => {
+        e.blendedWords.forEach((w) => allBlendedSet.add(w));
+        if (e.storyCompleted || e.storyPlayed) {
+          storiesDoneCount += 1;
+        }
+      });
+
+      document.getElementById('r-stat-stars').textContent = `${state.stars} ⭐`;
+      document.getElementById('r-stat-patterns').textContent = String(activeEntries.length);
+      document.getElementById('r-stat-words').textContent = String(allBlendedSet.size);
+      document.getElementById('r-stat-stories').textContent = String(storiesDoneCount);
+
+      // Populate Activity Log Table
+      const tbody = document.getElementById('r-activity-tbody');
+      tbody.innerHTML = '';
+
+      if (activeEntries.length === 0) {
+        const emptyRow = document.createElement('tr');
+        emptyRow.innerHTML = `
+          <td colspan="4" class="py-6 px-4 text-center text-slate-500 italic">
+            No phonics activities recorded yet in this session. Blend words or read a story to see progress here.
+          </td>
+        `;
+        tbody.appendChild(emptyRow);
+      } else {
+        activeEntries.forEach((entry) => {
+          const tr = document.createElement('tr');
+          tr.className = 'align-top';
+
+          const wordsText = entry.blendedWords.length > 0
+            ? entry.blendedWords.join(', ')
+            : (entry.tappedSounds.length > 0
+              ? `Sounds tapped: ${entry.tappedSounds.join(', ')}`
+              : '—');
+
+          let statusBadge = '<span class="inline-block bg-stone-100 text-slate-700 font-semibold px-2 py-0.5 rounded-md">Explored</span>';
+          if (entry.storyCompleted) {
+            statusBadge = `<span class="inline-block bg-emerald-100 text-emerald-900 font-bold px-2 py-0.5 rounded-md">⭐ Completed (${entry.starsEarned})</span>`;
+          } else if (entry.storyPlayed || entry.tappedStoryWords.length > 0) {
+            statusBadge = '<span class="inline-block bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded-md">🔊 Read / Practiced</span>';
+          }
+
+          const transcriptText = entry.transcripts.length > 0
+            ? entry.transcripts.map((t) => `"${t}"`).join('; ')
+            : '—';
+
+          tr.innerHTML = `
+            <td class="py-2.5 px-3 font-bold text-slate-900">
+              <div>${entry.label}</div>
+              <div class="text-[11px] font-normal text-slate-500">Story: ${entry.storyTitle}</div>
+            </td>
+            <td class="py-2.5 px-3 text-slate-800 font-medium">${wordsText}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">${statusBadge}</td>
+            <td class="py-2.5 px-3 text-slate-700 italic">${transcriptText}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Populate Blank Worksheet View
+      document.getElementById('p-focus').textContent = focusText;
+      document.getElementById('p-story-title').textContent = `Part 2: Read "${storyTitle}"`;
+      document.getElementById('p-story-body').textContent = storyText;
+
+      const pGrid = document.getElementById('p-words-grid');
+      pGrid.innerHTML = '';
+      words.forEach((w) => {
+        const box = document.createElement('div');
+        box.className = 'border border-slate-300 rounded-xl p-2.5 text-center';
+        box.innerHTML = `
+          <div class="text-xl mb-1">${w.emoji || ''}</div>
+          <div class="font-extrabold text-base">${w.word}</div>
+          <div class="text-xs text-slate-500 mt-1 tracking-widest">[ ${w.parts.join(' | ')} ]</div>
+        `;
+        pGrid.appendChild(box);
+      });
+    }
+
+    function setPrintTab(tabName) {
+      state.printTab = tabName;
+      const tabReport = document.getElementById('tab-print-report');
+      const tabWorksheet = document.getElementById('tab-print-worksheet');
+      const viewReport = document.getElementById('print-view-report');
+      const viewWorksheet = document.getElementById('print-view-worksheet');
+
+      if (tabName === 'report') {
+        tabReport.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-900 shadow-sm transition cursor-pointer';
+        tabWorksheet.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        viewReport.classList.remove('hidden');
+        viewWorksheet.classList.add('hidden');
+      } else {
+        tabWorksheet.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-900 shadow-sm transition cursor-pointer';
+        tabReport.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        viewWorksheet.classList.remove('hidden');
+        viewReport.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 5. STORY READ-ALOUD WITH LIVE WORD-BY-WORD HIGHLIGHTING
+    // =========================================================================
+    function stopStoryAudio() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      state.isReading = false;
+      document.getElementById('btn-stop-story').classList.add('hidden');
+      document.getElementById('read-label').textContent = 'Read Story';
+      document.querySelectorAll('.word-token').forEach((el) => el.classList.remove('active-word'));
+    }
+
+    document.getElementById('btn-read-story').onclick = () => {
+      const active = getActiveLesson();
+      logStoryPlayed(active);
+      const storyText = state.level === 'kids' ? active.storyKids : active.storyOlder;
+      const tokens = Array.from(document.querySelectorAll('#story-container .word-token'));
+
+      state.isReading = true;
+      document.getElementById('btn-stop-story').classList.remove('hidden');
+      document.getElementById('read-label').textContent = 'Reading...';
+
+      speakText(
+        storyText,
+        state.speed,
+        (charIndex) => {
+          tokens.forEach((el) => {
+            const start = parseInt(el.dataset.start, 10);
+            const end = parseInt(el.dataset.end, 10);
+            if (charIndex >= start && charIndex <= end) {
+              el.classList.add('active-word');
+            } else {
+              el.classList.remove('active-word');
+            }
+          });
+        },
+        () => {
+          stopStoryAudio();
+        }
+      );
+    };
+
+    document.getElementById('btn-stop-story').onclick = stopStoryAudio;
+
+    // =========================================================================
+    // 6. OPTIONAL MICROPHONE READ-ALOUD CHECK
+    // =========================================================================
+    document.getElementById('btn-mic-check').onclick = () => {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('Microphone check is best supported in Chrome or Edge.');
+        return;
+      }
+      const recognition = new SpeechRec();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      const label = document.getElementById('mic-btn-label');
+      const feedback = document.getElementById('mic-feedback');
+      label.textContent = 'Listening... Read now!';
+      feedback.textContent = '';
+
+      recognition.onresult = (event) => {
+        const spoken = event.results[0][0].transcript;
+        logSpokenTranscript(getActiveLesson(), spoken);
+        feedback.textContent = `Heard: "${spoken}" 🎉`;
+        showToast('Great job reading aloud!', 'success');
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          feedback.textContent = 'Mic blocked by browser or preview frame—open on GitHub Pages and click Allow.';
+        } else if (event.error === 'no-speech') {
+          feedback.textContent = 'No speech detected—tap the button and speak close to your mic.';
+        } else {
+          feedback.textContent = 'Could not capture audio—check your mic settings and try again.';
+        }
+      };
+
+      recognition.onend = () => {
+        label.textContent = 'Practice Reading Aloud';
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {
+        label.textContent = 'Practice Reading Aloud';
+        feedback.textContent = 'Microphone is already active or blocked in this window.';
+      }
+    };
+
+    // =========================================================================
+    // 7. STAR COMPLETION, PRINT MODAL & TEACHER DRAWER EVENTS
+    // =========================================================================
+    document.getElementById('btn-complete-lesson').onclick = () => {
+      const active = getActiveLesson();
+      logStoryCompleted(active);
+      state.stars += 1;
+      setStoredStars(state.stars);
+      document.getElementById('star-count').textContent = state.stars;
+      showToast('⭐ +1 Star earned! Progress saved to report.', 'success');
+    };
+
+    document.getElementById('btn-level-kids').onclick = () => {
+      stopStoryAudio();
+      state.level = 'kids';
+      renderAll();
+    };
+    document.getElementById('btn-level-older').onclick = () => {
+      stopStoryAudio();
+      state.level = 'older';
+      renderAll();
+    };
+    document.getElementById('btn-speed-slow').onclick = () => {
+      state.speed = 0.75;
+      renderAll();
+    };
+    document.getElementById('btn-speed-normal').onclick = () => {
+      state.speed = 1.0;
+      renderAll();
+    };
+    document.getElementById('lang-select').onchange = (e) => {
+      state.lang = e.target.value;
+      renderAll();
+    };
+
+    // Print / Save PDF Modal & Student Progress Report Events
+    document.getElementById('open-print-btn').onclick = () => {
+      const nameInput = document.getElementById('report-student-name');
+      nameInput.value = sessionProgress.studentName || '';
+      document.getElementById('reset-log-confirm-group').classList.add('hidden');
+      document.getElementById('btn-reset-log-step1').classList.remove('hidden');
+      setPrintTab('report');
+      renderAll();
+      document.getElementById('print-modal').classList.remove('hidden');
+    };
+
+    document.getElementById('close-print-btn').onclick = () => {
+      document.getElementById('print-modal').classList.add('hidden');
+    };
+
+    document.getElementById('trigger-print-btn').onclick = () => {
+      window.print();
+    };
+
+    document.getElementById('tab-print-report').onclick = () => setPrintTab('report');
+    document.getElementById('tab-print-worksheet').onclick = () => setPrintTab('worksheet');
+
+    document.getElementById('report-student-name').oninput = (e) => {
+      sessionProgress.studentName = e.target.value;
+      saveProgress();
+      const val = e.target.value.trim();
+      document.getElementById('r-student-display').textContent = val || '_______________________';
+      document.getElementById('w-student-display').textContent = val || '_______________________';
+    };
+
+    // Two-step inline Clear Student Session Log (no browser confirm/alert)
+    document.getElementById('btn-reset-log-step1').onclick = () => {
+      document.getElementById('btn-reset-log-step1').classList.add('hidden');
+      document.getElementById('reset-log-confirm-group').classList.remove('hidden');
+    };
+
+    document.getElementById('btn-reset-log-cancel').onclick = () => {
+      document.getElementById('reset-log-confirm-group').classList.add('hidden');
+      document.getElementById('btn-reset-log-step1').classList.remove('hidden');
+    };
+
+    document.getElementById('btn-reset-log-confirm').onclick = () => {
+      sessionProgress = { studentName: '', lessons: {} };
+      saveProgress();
+      state.stars = 0;
+      setStoredStars(0);
+      document.getElementById('report-student-name').value = '';
+      document.getElementById('reset-log-confirm-group').classList.add('hidden');
+      document.getElementById('btn-reset-log-step1').classList.remove('hidden');
+      logLessonVisit(getActiveLesson());
+      renderAll();
+      showToast('Student session log cleared for next student.');
+    };
+
+    // Teacher Customizer Drawer Events
+    document.getElementById('toggle-teacher-btn').onclick = () => {
+      document.getElementById('teacher-drawer').classList.toggle('hidden');
+    };
+
+    function parseTeacherInput() {
+      const focus = document.getElementById('t-focus').value.trim() || 'Custom Phonics Lesson';
+      const title = document.getElementById('t-title').value.trim() || 'Decodable Reading';
+      const rawWords = document.getElementById('t-words').value.trim();
+      const story = document.getElementById('t-story').value.trim();
+
+      if (!rawWords || !story) {
+        showToast('Please enter both target words and a decodable passage.');
+        return null;
+      }
+
+      const words = rawWords.split(',').map((entry) => {
+        const [wordPart, emojiPart] = entry.trim().split(':');
+        const parts = wordPart.split('-').map((p) => p.trim()).filter(Boolean);
+        const cleanWord = parts.join('');
+        return {
+          word: cleanWord,
+          parts: parts.length ? parts : [cleanWord],
+          emoji: (emojiPart || '🔤').trim(),
+          gloss: {}
+        };
+      }).filter((w) => w.word);
+
+      return { focus, title, words, story };
+    }
+
+    document.getElementById('t-apply-btn').onclick = () => {
+      const custom = parseTeacherInput();
+      if (!custom) return;
+      state.customLesson = custom;
+      logLessonVisit(getActiveLesson());
+      renderAll();
+      showToast('Custom lesson loaded in preview!', 'success');
+    };
+
+    document.getElementById('t-copy-link-btn').onclick = () => {
+      const custom = parseTeacherInput();
+      if (!custom) return;
+      state.customLesson = custom;
+      logLessonVisit(getActiveLesson());
+      renderAll();
+
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(custom))));
+      const shareUrl = `${window.location.origin}${window.location.pathname}?level=${state.level}&c=${encodeURIComponent(encoded)}`;
+
+      // Copy link using execCommand fallback for reliable clipboard support
+      const tempInput = document.createElement('input');
+      tempInput.value = shareUrl;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('🔗 Class link copied to clipboard!', 'success');
+      } catch (err) {
+        showToast('Class link ready in browser address bar.');
+      }
+      document.body.removeChild(tempInput);
+
+      try {
+        window.history.replaceState({}, '', `?level=${state.level}&c=${encodeURIComponent(encoded)}`);
+      } catch (e) {
+        // Ignore history state restrictions in sandboxed preview
+      }
+    };
+
+    document.getElementById('t-reset-btn').onclick = () => {
+      state.customLesson = null;
+      state.lessonIndex = 0;
+      try {
+        window.history.replaceState({}, '', `${window.location.pathname}?level=${state.level}`);
+      } catch (e) {
+        // Ignore history state restrictions in sandboxed preview
+      }
+      logLessonVisit(getActiveLesson());
+      renderAll();
+      showToast('Reset to built-in phonics lessons.');
+    };
+
+    // Log initial lesson visit and render UI
+    logLessonVisit(getActiveLesson());
+    renderAll();
+  </script>
+</body>
+</html>
