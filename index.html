@@ -62,19 +62,12 @@
     </section>
 
     <section class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200">
-      <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
-        <div>
-          <span class="inline-block text-xs font-extrabold uppercase text-teal-700 bg-teal-50 px-3 py-1 rounded-full mb-1">Step 1 • Letter-Sound Lab</span>
-          <h2 id="unitTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900">Unit 1: Short /a/ &amp; First Consonants</h2>
-          <p id="unitFocusDesc" class="text-sm text-slate-600">Tap any letter tile below to hear its pure phonetic sound.</p>
-        </div>
+      <div class="mb-4">
+        <span class="inline-block text-xs font-extrabold uppercase text-teal-700 bg-teal-50 px-3 py-1 rounded-full mb-1">Step 1 • Letter-Sound Lab</span>
+        <h2 id="unitTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900">Unit 1: Short /a/ &amp; First Consonants</h2>
+        <p id="unitFocusDesc" class="text-sm text-slate-600">Tap any letter tile below to hear its pure phonetic sound.</p>
       </div>
-      <div id="phonemeBoard" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <button type="button" onclick="saySound('a',this)" class="tile bg-teal-50 border-2 border-teal-200 rounded-2xl p-4 text-center"><div class="text-4xl font-black text-teal-900">a</div><div class="text-xs font-bold text-teal-700 mt-1">🔊 apple (/a/)</div></button>
-        <button type="button" onclick="saySound('s',this)" class="tile bg-teal-50 border-2 border-teal-200 rounded-2xl p-4 text-center"><div class="text-4xl font-black text-teal-900">s</div><div class="text-xs font-bold text-teal-700 mt-1">🔊 sun (/s/)</div></button>
-        <button type="button" onclick="saySound('m',this)" class="tile bg-teal-50 border-2 border-teal-200 rounded-2xl p-4 text-center"><div class="text-4xl font-black text-teal-900">m</div><div class="text-xs font-bold text-teal-700 mt-1">🔊 map (/m/)</div></button>
-        <button type="button" onclick="saySound('t',this)" class="tile bg-teal-50 border-2 border-teal-200 rounded-2xl p-4 text-center"><div class="text-4xl font-black text-teal-900">t</div><div class="text-xs font-bold text-teal-700 mt-1">🔊 top (/t/)</div></button>
-      </div>
+      <div id="phonemeBoard" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
     </section>
 
     <section class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200">
@@ -90,11 +83,7 @@
       </div>
       <div class="bg-slate-50 border-2 border-dashed border-slate-200 rounded-3xl p-5 text-center mb-5">
         <div id="activeWordEmoji" class="text-4xl mb-2">🐱</div>
-        <div id="activeWordTiles" class="flex flex-wrap justify-center gap-2.5 my-2">
-          <button type="button" onclick="saySound('c',this)" class="tile min-w-[64px] h-16 px-4 rounded-2xl bg-white border-2 border-indigo-300 text-3xl font-black">c</button>
-          <button type="button" onclick="saySound('a',this)" class="tile min-w-[64px] h-16 px-4 rounded-2xl bg-white border-2 border-indigo-300 text-3xl font-black">a</button>
-          <button type="button" onclick="saySound('t',this)" class="tile min-w-[64px] h-16 px-4 rounded-2xl bg-white border-2 border-indigo-300 text-3xl font-black">t</button>
-        </div>
+        <div id="activeWordTiles" class="flex flex-wrap justify-center gap-2.5 my-2"></div>
         <p id="activeWordGloss" class="text-sm font-bold text-teal-800 mt-1">cat</p>
       </div>
       <div id="wordBankGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
@@ -174,20 +163,37 @@
       l:'luh', m:'muh', n:'nuh', p:'puh', r:'ruh', s:'suh', t:'tuh', v:'vuh', w:'wuh', y:'yuh', z:'zuh',
       sh:'shuh', ch:'chuh', th:'thuh', wh:'wuh', ng:'ung', st:'stuh', bl:'bluh', tr:'truh', gr:'gruh'
     };
-    function saySound(g, el) {
-      if (el) { el.classList.add('speaking'); setTimeout(function(){ el.classList.remove('speaking'); }, 400); }
+
+    var enVoice = null;
+    function pickVoice() {
       if (!('speechSynthesis' in window)) return;
+      var voices = window.speechSynthesis.getVoices() || [];
+      enVoice = voices.find(function(v){ return v.lang === 'en-US'; }) ||
+                voices.find(function(v){ return v.lang && v.lang.indexOf('en') === 0; }) || null;
+    }
+    if ('speechSynthesis' in window) {
+      pickVoice();
+      window.speechSynthesis.onvoiceschanged = pickVoice;
+    }
+
+    function speakNow(txt, rate) {
+      if (!('speechSynthesis' in window)) {
+        toast('Speech audio is not supported in this browser.');
+        return;
+      }
       window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(SOUNDS[String(g).toLowerCase()] || g);
-      u.lang = 'en-US'; u.rate = 1.08;
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+      var u = new SpeechSynthesisUtterance(txt);
+      if (enVoice) u.voice = enVoice;
+      u.lang = 'en-US';
+      u.volume = 1;
+      u.rate = rate || 1.0;
       window.speechSynthesis.speak(u);
     }
-    function sayText(txt, rate) {
-      if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(txt);
-      u.lang = 'en-US'; u.rate = rate || 1.0;
-      window.speechSynthesis.speak(u);
+
+    function saySound(g, el) {
+      if (el) { el.classList.add('speaking'); setTimeout(function(){ el.classList.remove('speaking'); }, 400); }
+      speakNow(SOUNDS[String(g).toLowerCase()] || g, 1.08);
     }
 
     var DATA = {
@@ -250,4 +256,242 @@
             {w:'when',p:['wh','e','n'],e:'⏰',g:{es:'cuándo',ar:'متى',zh:'何时',uk:'коли',vi:'khi nào',prs:'چه وقت',ps:'کله',fr:'quand',pt:'quando',tl:'kailan',ko:'언제'}},
             {w:'ring',p:['r','i','ng'],e:'💍',g:{es:'anillo',ar:'خاتم',zh:'戒指',uk:'кільце',vi:'nhẫn',prs:'انگشتر',ps:'ګوتمه',fr:'bague',pt:'anel',tl:'singsing',ko:'반지'}}
           ],
-          stTitle:'On the Park Path', st:['Beth walks on a thin path.','She hears a bell ring.','Thank you
+          stTitle:'On the Park Path', st:['Beth walks on a thin path.','She hears a bell ring.','Thank you for walking with me!'],
+          q:'What does Beth hear?', opts:['A bell ring','A train horn'], ans:0 },
+        { id:'k7', lbl:'Magic e', title:'Unit 7: Silent Magic e', desc:'Silent e makes the first vowel say its long sound.',
+          ph:[{g:'a_e',h:'cake (/ay/)'},{g:'i_e',h:'bike (/eye/)'},{g:'o_e',h:'home (/oh/)'},{g:'k',h:'kite (/k/)'}],
+          words:[
+            {w:'cake',p:['c','a_e','k'],e:'🎂',g:{es:'pastel',ar:'كعكة',zh:'蛋糕',uk:'торт',vi:'bánh',prs:'کیک',ps:'کیک',fr:'gâteau',pt:'bolo',tl:'keyk',ko:'케이크'}},
+            {w:'bike',p:['b','i_e','k'],e:'🚲',g:{es:'bicicleta',ar:'دراجة',zh:'自行车',uk:'велосипед',vi:'xe đạp',prs:'بایسکل',ps:'بایسکل',fr:'vélo',pt:'bicicleta',tl:'bisikleta',ko:'자전거'}},
+            {w:'home',p:['h','o_e','m'],e:'🏠',g:{es:'casa',ar:'منزل',zh:'家',uk:'дім',vi:'nhà',prs:'خانه',ps:'کور',fr:'maison',pt:'casa',tl:'bahay',ko:'집'}},
+            {w:'kite',p:['k','i_e','t'],e:'🪁',g:{es:'cometa',ar:'طائرة ورقية',zh:'风筝',uk:'змій',vi:'diều',prs:'کاغذپران',ps:'کاغذپران',fr:'cerf-volant',pt:'pipa',tl:'saranggola',ko:'연'}}
+          ],
+          stTitle:'Ride Home for Cake', st:['Jake rides his red bike home.','He has a blue kite.','Mom made a sweet cake.'],
+          q:'How does Jake get home?', opts:['He rides his red bike','He takes a boat'], ans:0 }
+      ],
+      older: [
+        { id:'o1', lbl:'Short Vowels', title:'Unit 1: Core Short Vowels', desc:'Master short vowels (/a/, /i/, /o/) in everyday words.',
+          ph:[{g:'a',h:'plan (/a/)'},{g:'i',h:'shift (/i/)'},{g:'o',h:'job (/o/)'},{g:'s',h:'sign (/s/)'}],
+          words:[
+            {w:'plan',p:['p','l','a','n'],e:'📋',g:{es:'plan',ar:'خطة',zh:'计划',uk:'план',vi:'kế hoạch',prs:'پلان',ps:'پلان',fr:'plan',pt:'plano',tl:'plano',ko:'계획'}},
+            {w:'list',p:['l','i','st'],e:'📝',g:{es:'lista',ar:'قائمة',zh:'清单',uk:'список',vi:'danh sách',prs:'لست',ps:'لېست',fr:'liste',pt:'lista',tl:'listahan',ko:'목록'}},
+            {w:'job',p:['j','o','b'],e:'💼',g:{es:'trabajo',ar:'وظيفة',zh:'工作',uk:'робота',vi:'công việc',prs:'وظیفه',ps:'دنده',fr:'emploi',pt:'emprego',tl:'trabaho',ko:'직업'}},
+            {w:'bus',p:['b','u','s'],e:'🚌',g:{es:'autobús',ar:'حافلة',zh:'公交车',uk:'автобус',vi:'xe buýt',prs:'بس',ps:'بس',fr:'bus',pt:'ônibus',tl:'bus',ko:'버스'}}
+          ],
+          stTitle:'Morning Shift Plan', st:['Carlos checks his task list at six.','He takes the fast bus to his job.','His plan is clear.'],
+          q:'When does Carlos check his list?', opts:['At six in the morning','At midnight'], ans:0 },
+        { id:'o2', lbl:'Digraphs', title:'Unit 2: Digraphs (sh, ch, th)', desc:'Decode workplace words with sh, ch, and th.',
+          ph:[{g:'sh',h:'shift (/sh/)'},{g:'ch',h:'check (/ch/)'},{g:'th',h:'thank (/th/)'},{g:'ck',h:'clock (/k/)'}],
+          words:[
+            {w:'shift',p:['sh','i','f','t'],e:'⏱️',g:{es:'turno',ar:'نوبة',zh:'班次',uk:'зміна',vi:'ca làm',prs:'شفت',ps:'شفټ',fr:'quart',pt:'turno',tl:'shift',ko:'교대'}},
+            {w:'check',p:['ch','e','ck'],e:'✅',g:{es:'revisar',ar:'يفحص',zh:'检查',uk:'перевірити',vi:'kiểm tra',prs:'چک',ps:'کتل',fr:'vérifier',pt:'verificar',tl:'suriin',ko:'확인'}},
+            {w:'math',p:['m','a','th'],e:'➗',g:{es:'matemáticas',ar:'رياضيات',zh:'数学',uk:'математика',vi:'toán',prs:'ریاضی',ps:'ریاضي',fr:'maths',pt:'matemática',tl:'matematika',ko:'수학'}},
+            {w:'cash',p:['c','a','sh'],e:'💵',g:{es:'efectivo',ar:'نقد',zh:'现金',uk:'готівка',vi:'tiền mặt',prs:'نقد',ps:'نغدې',fr:'espèces',pt:'dinheiro',tl:'cash',ko:'현금'}}
+          ],
+          stTitle:'Closing the Shop', st:['Nadia checks the cash box after her shift.','She does quick math on the pad.','Then she locks the door.'],
+          q:'What does Nadia check?', opts:['The cash box','A bus schedule'], ans:0 },
+        { id:'o3', lbl:'Blends', title:'Unit 3: Consonant Blends', desc:'Hear both consonants smoothly blended (st, tr, gr, bl).',
+          ph:[{g:'st',h:'stop (/st/)'},{g:'tr',h:'train (/tr/)'},{g:'gr',h:'green (/gr/)'},{g:'bl',h:'block (/bl/)'}],
+          words:[
+            {w:'stop',p:['st','o','p'],e:'🛑',g:{es:'parada',ar:'توقف',zh:'站',uk:'зупинка',vi:'dừng',prs:'ایستگاه',ps:'تمځای',fr:'arrêt',pt:'parada',tl:'hinto',ko:'정류장'}},
+            {w:'trip',p:['tr','i','p'],e:'🧳',g:{es:'viaje',ar:'رحلة',zh:'旅行',uk:'поїздка',vi:'chuyến đi',prs:'سفر',ps:'سفر',fr:'voyage',pt:'viagem',tl:'biyahe',ko:'여행'}},
+            {w:'grab',p:['gr','a','b'],e:'🤝',g:{es:'agarrar',ar:'يمسك',zh:'抓住',uk:'схопити',vi:'lấy',prs:'گرفتن',ps:'نیول',fr:'attraper',pt:'pegar',tl:'kunin',ko:'잡다'}},
+            {w:'block',p:['bl','o','ck'],e:'🏙️',g:{es:'cuadra',ar:'مبنى',zh:'街区',uk:'квартал',vi:'khu phố',prs:'بلاک',ps:'بلاک',fr:'bloc',pt:'quarteirão',tl:'bloke',ko:'블록'}}
+          ],
+          stTitle:'Two Blocks to the Station', st:['Walk two blocks past the green park.','Stop and grab a transit map.','Your trip takes ten minutes.'],
+          q:'How long does the trip take?', opts:['Ten minutes','Two hours'], ans:0 },
+        { id:'o4', lbl:'Silent e', title:'Unit 4: VCe Long Vowels', desc:'Silent final e makes the vowel long.',
+          ph:[{g:'a_e',h:'date (/ay/)'},{g:'i_e',h:'time (/eye/)'},{g:'o_e',h:'note (/oh/)'},{g:'u_e',h:'rule (/oo/)'}],
+          words:[
+            {w:'date',p:['d','a_e','t'],e:'📅',g:{es:'fecha',ar:'تاريخ',zh:'日期',uk:'дата',vi:'ngày',prs:'تاریخ',ps:'نېټه',fr:'date',pt:'data',tl:'petsa',ko:'날짜'}},
+            {w:'time',p:['t','i_e','m'],e:'⌚',g:{es:'hora',ar:'وقت',zh:'时间',uk:'час',vi:'thời gian',prs:'وقت',ps:'وخت',fr:'heure',pt:'hora',tl:'oras',ko:'시간'}},
+            {w:'note',p:['n','o_e','t'],e:'🗒️',g:{es:'nota',ar:'ملاحظة',zh:'便条',uk:'записка',vi:'ghi chú',prs:'یادداشت',ps:'یادښت',fr:'note',pt:'nota',tl:'tala',ko:'메모'}},
+            {w:'rule',p:['r','u_e','l'],e:'⚖️',g:{es:'regla',ar:'قاعدة',zh:'规则',uk:'правило',vi:'quy tắc',prs:'قانون',ps:'قانون',fr:'règle',pt:'regra',tl:'patakaran',ko:'규칙'}}
+          ],
+          stTitle:'Note on the Desk', st:['Maya writes the date and time on a note.','She follows every safety rule.','Her team finishes on time.'],
+          q:'What does Maya write on the note?', opts:['The date and time','A grocery list'], ans:0 },
+        { id:'o5', lbl:'ee & ea', title:'Unit 5: Long /e/ Teams (ee & ea)', desc:'Two vowels together make a long /ee/ sound.',
+          ph:[{g:'ee',h:'week (/ee/)'},{g:'ea',h:'team (/ee/)'},{g:'m',h:'meet (/m/)'},{g:'t',h:'seat (/t/)'}],
+          words:[
+            {w:'week',p:['w','ee','k'],e:'🗓️',g:{es:'semana',ar:'أسبوع',zh:'周',uk:'тиждень',vi:'tuần',prs:'هفته',ps:'اونۍ',fr:'semaine',pt:'semana',tl:'linggo',ko:'주'}},
+            {w:'meet',p:['m','ee','t'],e:'🤝',g:{es:'reunirse',ar:'يجتمع',zh:'见面',uk:'зустрічатися',vi:'gặp',prs:'ملاقات',ps:'لیدل',fr:'rencontrer',pt:'encontrar',tl:'magkita',ko:'만나다'}},
+            {w:'team',p:['t','ea','m'],e:'👥',g:{es:'equipo',ar:'فريق',zh:'团队',uk:'команда',vi:'đội',prs:'تیم',ps:'ټیم',fr:'équipe',pt:'equipe',tl:'koponan',ko:'팀'}},
+            {w:'read',p:['r','ea','d'],e:'📖',g:{es:'leer',ar:'يقرأ',zh:'读',uk:'читати',vi:'đọc',prs:'خواندن',ps:'لوستل',fr:'lire',pt:'ler',tl:'magbasa',ko:'읽다'}}
+          ],
+          stTitle:'Weekly Study Team', st:['Each week our study team meets after class.','We read articles and share notes.','Everyone learns together.'],
+          q:'When does the study team meet?', opts:['Each week after class','Once a year'], ans:0 },
+        { id:'o6', lbl:'ai & oa', title:'Unit 6: Vowel Teams (ai, ay, oa)', desc:'Decode high-frequency vowel teams.',
+          ph:[{g:'ai',h:'train (/ay/)'},{g:'ay',h:'day (/ay/)'},{g:'oa',h:'road (/oh/)'},{g:'g',h:'goal (/g/)'}],
+          words:[
+            {w:'train',p:['tr','ai','n'],e:'🚆',g:{es:'tren',ar:'قطار',zh:'火车',uk:'поїзд',vi:'tàu hỏa',prs:'قطار',ps:'اورګاډی',fr:'train',pt:'trem',tl:'tren',ko:'기차'}},
+            {w:'pay',p:['p','ay'],e:'💳',g:{es:'pagar',ar:'يدفع',zh:'支付',uk:'платити',vi:'trả tiền',prs:'پرداختن',ps:'تادیه',fr:'payer',pt:'pagar',tl:'magbayad',ko:'지불'}},
+            {w:'road',p:['r','oa','d'],e:'🛣️',g:{es:'carretera',ar:'طريق',zh:'路',uk:'дорога',vi:'đường',prs:'سرک',ps:'سړک',fr:'route',pt:'estrada',tl:'kalsada',ko:'도로'}},
+            {w:'goal',p:['g','oa','l'],e:'🎯',g:{es:'meta',ar:'هدف',zh:'目标',uk:'мета',vi:'mục tiêu',prs:'هدف',ps:'موخه',fr:'objectif',pt:'meta',tl:'layunin',ko:'목표'}}
+          ],
+          stTitle:'Commute by Train', st:['David takes the morning train.','He can pay his fare with one tap.','His goal is to arrive early.'],
+          q:'How does David pay?', opts:['With one tap','With gold coins'], ans:0 },
+        { id:'o7', lbl:'R-Controlled', title:'Unit 7: R-Controlled (ar, or, er)', desc:'When r follows a vowel, it shapes the sound.',
+          ph:[{g:'ar',h:'start (/ar/)'},{g:'or',h:'form (/or/)'},{g:'er',h:'term (/er/)'},{g:'p',h:'part (/p/)'}],
+          words:[
+            {w:'start',p:['st','ar','t'],e:'▶️',g:{es:'empezar',ar:'يبدأ',zh:'开始',uk:'починати',vi:'bắt đầu',prs:'شروع',ps:'پیل',fr:'commencer',pt:'começar',tl:'simula',ko:'시작'}},
+            {w:'form',p:['f','or','m'],e:'📄',g:{es:'formulario',ar:'استمارة',zh:'表格',uk:'бланк',vi:'mẫu đơn',prs:'فورم',ps:'فورمه',fr:'formulaire',pt:'formulário',tl:'pormularyo',ko:'양식'}},
+            {w:'term',p:['t','er','m'],e:'🎓',g:{es:'semestre',ar:'فصل',zh:'学期',uk:'семестр',vi:'học kỳ',prs:'سمستر',ps:'سمسټر',fr:'trimestre',pt:'semestre',tl:'termino',ko:'학기'}},
+            {w:'card',p:['c','ar','d'],e:'🪪',g:{es:'tarjeta',ar:'بطاقة',zh:'卡片',uk:'картка',vi:'thẻ',prs:'کارت',ps:'کارت',fr:'carte',pt:'cartão',tl:'kard',ko:'카드'}}
+          ],
+          stTitle:'Starting a New Term', st:['Before the term starts, fill out the form.','Show your ID card at the desk.','You are ready for class.'],
+          q:'What should you show at the desk?', opts:['Your ID card','A library book'], ans:0 }
+      ]
+    };
+
+    var st = { level:'kids', lang:'en', u:0, w:0, stars:0, done:[], name:'', custom:null };
+    try {
+      var s = JSON.parse(localStorage.getItem('ell_phonics_v7') || '{}');
+      if (s.stars) st.stars = s.stars;
+      if (s.done) st.done = s.done;
+      if (s.name) st.name = s.name;
+    } catch(e) {}
+    var qp = new URLSearchParams(location.search);
+    if (qp.get('level') === 'older') st.level = 'older';
+    if (qp.get('lang')) st.lang = qp.get('lang');
+    if (qp.get('c')) { try { st.custom = JSON.parse(decodeURIComponent(escape(atob(qp.get('c'))))); } catch(e){} }
+
+    function save() { try { localStorage.setItem('ell_phonics_v7', JSON.stringify({stars:st.stars, done:st.done, name:st.name})); } catch(e){} }
+    function toast(m) {
+      var el = document.getElementById('toast'); el.textContent = m; el.classList.remove('hidden');
+      clearTimeout(window._tt); window._tt = setTimeout(function(){ el.classList.add('hidden'); }, 2600);
+    }
+    function units() { return st.custom ? [st.custom].concat(DATA[st.level]) : DATA[st.level]; }
+
+    function render() {
+      document.body.className = 'min-h-screen ' + (st.level === 'kids' ? 'level-kids' : '');
+      document.documentElement.dir = ['ar','prs','ps'].indexOf(st.lang) > -1 ? 'rtl' : 'ltr';
+      document.getElementById('langSelect').value = st.lang;
+      document.getElementById('starCount').textContent = st.stars;
+      document.getElementById('btnKids').className = st.level === 'kids' ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-teal-800' : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600';
+      document.getElementById('btnOlder').className = st.level === 'older' ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-teal-800' : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600';
+
+      var list = units(), unit = list[st.u] || list[0];
+      document.getElementById('unitBadge').textContent = 'Unit ' + (st.u + 1) + ' of ' + list.length;
+      document.getElementById('unitTitle').textContent = unit.title;
+      document.getElementById('unitFocusDesc').textContent = unit.desc;
+
+      var tabs = document.getElementById('unitTabs'); tabs.innerHTML = '';
+      list.forEach(function(item, i) {
+        var b = document.createElement('button'); b.type = 'button';
+        b.className = 'px-3 py-2 rounded-2xl border text-left ' + (i === st.u ? 'bg-teal-600 text-white border-teal-600' : 'bg-slate-50 border-slate-200');
+        b.innerHTML = '<div class="text-[11px] font-bold opacity-80">' + (st.done.indexOf(item.id) > -1 ? '⭐ Done' : 'Unit ' + (i+1)) + '</div><div class="text-xs sm:text-sm font-extrabold truncate">' + item.lbl + '</div>';
+        b.onclick = function(){ st.u = i; st.w = 0; render(); };
+        tabs.appendChild(b);
+      });
+
+      var pb = document.getElementById('phonemeBoard'); pb.innerHTML = '';
+      unit.ph.forEach(function(p) {
+        var b = document.createElement('button'); b.type = 'button';
+        b.className = 'tile bg-teal-50 border-2 border-teal-200 rounded-2xl p-4 text-center';
+        b.innerHTML = '<div class="text-3xl sm:text-4xl font-black text-teal-900">' + p.g.replace('_e',' _ e') + '</div><div class="text-xs font-bold text-teal-700 mt-1">🔊 ' + p.h + '</div>';
+        b.onclick = function(){ saySound(p.g, b); };
+        pb.appendChild(b);
+      });
+
+      var word = unit.words[st.w] || unit.words[0];
+      document.getElementById('activeWordEmoji').textContent = word.e || '🔤';
+      var wt = document.getElementById('activeWordTiles'); wt.innerHTML = '';
+      word.p.forEach(function(part, idx) {
+        var b = document.createElement('button'); b.type = 'button'; b.id = 'bt_' + idx;
+        b.className = 'tile min-w-[64px] h-16 px-4 rounded-2xl bg-white border-2 border-indigo-300 text-3xl font-black';
+        b.textContent = part.replace('_e',' _ e');
+        b.onclick = function(){ saySound(part, b); };
+        wt.appendChild(b);
+      });
+      document.getElementById('activeWordGloss').textContent = (st.lang !== 'en' && word.g && word.g[st.lang]) ? (word.w + ' — ' + word.g[st.lang]) : word.w;
+
+      var wb = document.getElementById('wordBankGrid'); wb.innerHTML = '';
+      unit.words.forEach(function(item, idx) {
+        var b = document.createElement('button'); b.type = 'button';
+        b.className = 'px-4 py-3 rounded-2xl border-2 text-left flex justify-between items-center font-extrabold text-sm ' + (idx === st.w ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white border-slate-200');
+        var gl = (st.lang !== 'en' && item.g && item.g[st.lang]) ? ' (' + item.g[st.lang] + ')' : '';
+        b.textContent = (item.e || '🔤') + ' ' + item.w + gl + ' 🔊';
+        b.onclick = function(){ st.w = idx; render(); speakNow(item.w, 0.9); };
+        wb.appendChild(b);
+      });
+
+      document.getElementById('storyTitle').textContent = unit.stTitle;
+      var ss = document.getElementById('storySentences'); ss.innerHTML = '';
+      unit.st.forEach(function(line) {
+        var row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3';
+        var p = document.createElement('p'); p.className = 'text-base sm:text-lg font-bold'; p.textContent = line;
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'no-print w-10 h-10 rounded-xl bg-white border border-slate-300 font-bold'; b.textContent = '🔊';
+        b.onclick = function(){ speakNow(line, 0.85); };
+        row.appendChild(p); row.appendChild(b); ss.appendChild(row);
+      });
+
+      document.getElementById('compQuestion').textContent = unit.q;
+      var co = document.getElementById('compOptions'); co.innerHTML = '';
+      unit.opts.forEach(function(opt, idx) {
+        var b = document.createElement('button'); b.type = 'button';
+        b.className = 'px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 text-xs sm:text-sm font-bold';
+        b.textContent = opt;
+        b.onclick = function(){
+          if (idx === unit.ans) { addStar(unit.id + '_q', '⭐ Great job! +1 Star'); }
+          else { toast('Read the story again and try once more!'); }
+        };
+        co.appendChild(b);
+      });
+    }
+
+    function addStar(key, msg) {
+      if (st.done.indexOf(key) === -1) { st.done.push(key); st.stars++; save(); render(); toast(msg); }
+      else { toast('⭐ Star already earned!'); }
+    }
+
+    document.getElementById('btnKids').onclick = function(){ st.level='kids'; st.u=0; st.w=0; render(); };
+    document.getElementById('btnOlder').onclick = function(){ st.level='older'; st.u=0; st.w=0; render(); };
+    document.getElementById('langSelect').onchange = function(e){ st.lang=e.target.value; render(); };
+    document.getElementById('btnSoundOut').onclick = function(){
+      var w = units()[st.u].words[st.w];
+      w.p.forEach(function(part, i){ setTimeout(function(){ saySound(part, document.getElementById('bt_'+i)); }, i*650); });
+      setTimeout(function(){ speakNow(w.w, 0.85); }, w.p.length*650 + 200);
+    };
+    document.getElementById('btnBlendWord').onclick = function(){ speakNow(units()[st.u].words[st.w].w, 0.95); };
+    document.getElementById('btnReadSlow').onclick = function(){ speakNow(units()[st.u].st.join(' '), 0.75); };
+    document.getElementById('btnReadNormal').onclick = function(){ speakNow(units()[st.u].st.join(' '), 1.0); };
+    document.getElementById('btnCompleteStory').onclick = function(){ var u = units()[st.u]; addStar(u.id, '⭐ Completed "' + u.stTitle + '"!'); };
+
+    document.getElementById('btnApplyCustom').onclick = function(){
+      var t = document.getElementById('custTitle').value.trim() || 'Custom Unit';
+      var ph = (document.getElementById('custSounds').value || 's,a,t').split(',').map(function(x){ return {g:x.trim(), h:'/'+x.trim()+'/'}; });
+      var words = (document.getElementById('custWords').value || 's-a-t').split(',').map(function(w){ var p=w.trim().split('-'); return {w:p.join(''), p:p, e:'🔤', g:{}}; });
+      var stLines = (document.getElementById('custStory').value || 'Pat sat on the mat.').split('\n').filter(Boolean);
+      st.custom = { id:'custom', lbl:'Custom', title:t, desc:'Teacher custom unit.', ph:ph, words:words, stTitle:t, st:stLines, q:'Finished reading?', opts:['Yes!'], ans:0 };
+      st.u = 0; st.w = 0; render();
+      var url = new URL(location.href); url.searchParams.set('c', btoa(unescape(encodeURIComponent(JSON.stringify(st.custom)))));
+      if (navigator.clipboard) navigator.clipboard.writeText(url.toString());
+      toast('🔗 Custom unit loaded & Class Link copied!');
+    };
+
+    document.getElementById('btnReport').onclick = function(){
+      document.getElementById('studentNameInput').value = st.name;
+      document.getElementById('modalStarCount').textContent = st.stars;
+      document.getElementById('reportDate').textContent = new Date().toLocaleDateString();
+      var cl = document.getElementById('completedList'); cl.innerHTML = '';
+      (st.done.length ? st.done : ['No units completed yet']).forEach(function(k){
+        var li = document.createElement('li'); li.className = 'bg-slate-50 px-3 py-2 rounded-xl border border-slate-200';
+        li.textContent = (st.done.length ? '⭐ ' : '') + k; cl.appendChild(li);
+      });
+      document.getElementById('btnClearStep1').classList.remove('hidden');
+      document.getElementById('clearConfirmBox').classList.add('hidden');
+      document.getElementById('reportModal').classList.remove('hidden');
+      document.getElementById('reportModal').classList.add('flex');
+    };
+    document.getElementById('btnCloseModal').onclick = function(){ document.getElementById('reportModal').classList.add('hidden'); };
+    document.getElementById('studentNameInput').oninput = function(e){ st.name = e.target.value; save(); };
+    document.getElementById('btnPrintReport').onclick = function(){ window.print(); };
+    document.getElementById('btnClearStep1').onclick = function(){ document.getElementById('btnClearStep1').classList.add('hidden'); document.getElementById('clearConfirmBox').classList.remove('hidden'); document.getElementById('clearConfirmBox').classList.add('flex'); };
+    document.getElementById('btnClearNo').onclick = function(){ document.getElementById('btnClearStep1').classList.remove('hidden'); document.getElementById('clearConfirmBox').classList.add('hidden'); };
+    document.getElementById('btnClearYes').onclick = function(){ st.stars=0; st.done=[]; st.name=''; save(); document.getElementById('btnCloseModal').click(); render(); toast('🗑️ Session log cleared.'); };
+
+    render();
+  </script>
+</body>
+</html>
