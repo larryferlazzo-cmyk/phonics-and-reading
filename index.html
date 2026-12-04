@@ -5,286 +5,160 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Phonics &amp; Decodable Reader — Beginning ELL Practice Suite</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg-cream: #FAF8F5;
-      --ink-slate: #1E293B;
-    }
-    body {
-      background-color: var(--bg-cream);
-      color: var(--ink-slate);
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    }
-    body.level-kids {
-      font-family: 'Nunito', 'Inter', system-ui, sans-serif;
-    }
-    body.level-kids .tap-target {
-      min-height: 54px;
-      font-size: 1.08rem;
-    }
-    .phoneme-tile {
-      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
-    }
-    .phoneme-tile:active, .phoneme-tile.speaking {
-      transform: scale(1.08);
-      box-shadow: 0 8px 20px -4px rgba(13, 148, 136, 0.35);
-      background-color: #CCFBF1;
-      border-color: #0D9488;
-    }
-    @media print {
-      body { background: #FFFFFF !important; color: #000000 !important; }
-      .no-print { display: none !important; }
-      .print-card {
-        box-shadow: none !important;
-        border: 1px solid #CBD5E1 !important;
-        border-radius: 12px !important;
-      }
-    }
+    body { background: #FAF8F5; color: #1E293B; font-family: 'Inter', system-ui, sans-serif; }
+    body.level-kids { font-family: 'Nunito', 'Inter', system-ui, sans-serif; }
+    .tile { transition: transform 0.12s ease, background-color 0.12s ease; }
+    .tile:active, .tile.speaking { transform: scale(1.07); background-color: #CCFBF1; border-color: #0D9488; }
+    @media print { .no-print { display: none !important; } body { background: #FFF; } }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-teal-100 selection:text-teal-900">
+<body class="min-h-screen">
+  <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-bold"></div>
 
-  <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-semibold">
-    <span id="toastText"></span>
-  </div>
-
-  <header class="no-print sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur border-b border-slate-200/80">
+  <header class="no-print sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur border-b border-slate-200">
     <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-teal-600 text-white flex items-center justify-center text-2xl shadow-sm">
-          📖
-        </div>
+        <div class="w-11 h-11 rounded-2xl bg-teal-600 text-white flex items-center justify-center text-2xl">📖</div>
         <div>
-          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-tight">
-            Phonics &amp; Decodable Reader
-          </h1>
-          <p class="text-xs text-slate-500 font-medium">Tap any letter for its true phonetic sound • Blend &amp; read stories</p>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">Phonics &amp; Decodable Reader</h1>
+          <p class="text-xs text-slate-500">Tap any letter for its true phonetic sound • Blend &amp; read stories</p>
         </div>
       </div>
-
       <div class="flex flex-wrap items-center gap-2">
-        <div class="inline-flex rounded-2xl bg-slate-200/80 p-1" role="group" aria-label="Age Level">
-          <button id="btnKids" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-teal-800 shadow-xs">
-            🧸 Kids (K–4)
-          </button>
-          <button id="btnOlder" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900">
-            🎒 Older (5+)
-          </button>
+        <div class="inline-flex rounded-2xl bg-slate-200/80 p-1">
+          <button id="btnKids" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-teal-800">🧸 Kids (K–4)</button>
+          <button id="btnOlder" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600">🎒 Older (5+)</button>
         </div>
-
-        <select id="langSelect" aria-label="Home Language"
-          class="bg-white border border-slate-300 text-slate-800 text-xs sm:text-sm font-semibold rounded-2xl px-3 py-2 pr-7 shadow-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+        <select id="langSelect" aria-label="Home Language" class="bg-white border border-slate-300 text-xs sm:text-sm font-semibold rounded-2xl px-3 py-2">
           <option value="en">🌐 English Only</option>
-          <option value="es">🇪🇸 Español (Spanish)</option>
-          <option value="ar">🇸🇦 العربية (Arabic)</option>
-          <option value="zh">🇨🇳 中文 (Mandarin)</option>
-          <option value="uk">🇺🇦 Українська (Ukrainian)</option>
-          <option value="vi">🇻🇳 Tiếng Việt (Vietnamese)</option>
-          <option value="prs">🇦🇫 دری (Dari)</option>
-          <option value="ps">🇦🇫 پښتو (Pashto)</option>
-          <option value="fr">🇫🇷 Français (French)</option>
-          <option value="pt">🇧🇷 Português (Portuguese)</option>
+          <option value="es">🇪🇸 Español</option>
+          <option value="ar">🇸🇦 العربية</option>
+          <option value="zh">🇨🇳 中文</option>
+          <option value="uk">🇺🇦 Українська</option>
+          <option value="vi">🇻🇳 Tiếng Việt</option>
+          <option value="prs">🇦🇫 دری</option>
+          <option value="ps">🇦🇫 پښتو</option>
+          <option value="fr">🇫🇷 Français</option>
+          <option value="pt">🇧🇷 Português</option>
           <option value="tl">🇵🇭 Tagalog</option>
-          <option value="ko">🇰🇷 한국어 (Korean)</option>
+          <option value="ko">🇰🇷 한국어</option>
         </select>
-
-        <button id="btnReport" type="button" class="inline-flex items-center gap-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold transition shadow-xs">
-          <span>⭐ <span id="starCount">0</span></span>
-          <span class="hidden sm:inline">• 🖨️ Report</span>
+        <button id="btnReport" type="button" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold">
+          ⭐ <span id="starCount">0</span> • 🖨️ Report
         </button>
       </div>
     </div>
   </header>
 
   <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
-
-    <!-- Unit Selector -->
-    <section class="no-print bg-white rounded-3xl p-4 sm:p-5 shadow-xs border border-slate-200/80">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <span id="uiChooseUnit" class="text-xs font-extrabold uppercase tracking-wider text-teal-700">
-          Choose a Phonics &amp; Reading Unit
-        </span>
-        <span id="unitBadge" class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
-          Unit 1 of 7
-        </span>
+    <section class="no-print bg-white rounded-3xl p-4 sm:p-5 border border-slate-200">
+      <div class="flex items-center justify-between mb-3">
+        <span id="uiChooseUnit" class="text-xs font-extrabold uppercase tracking-wider text-teal-700">Choose a Phonics &amp; Reading Unit</span>
+        <span id="unitBadge" class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">Unit 1 of 7</span>
       </div>
       <div id="unitTabs" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
     </section>
 
-    <!-- Step 1: Letter-Sound Lab -->
-    <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-xs border border-slate-200/80 print-card">
+    <section class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200">
       <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
         <div>
-          <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-teal-700 bg-teal-50 px-3 py-1 rounded-full mb-1.5">
-            Step 1 • Letter-Sound Lab
-          </span>
+          <span class="inline-block text-xs font-extrabold uppercase text-teal-700 bg-teal-50 px-3 py-1 rounded-full mb-1">Step 1 • Letter-Sound Lab</span>
           <h2 id="unitTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900">Unit 1: Short /a/ &amp; First Consonants</h2>
-          <p id="unitFocusDesc" class="text-sm text-slate-600 mt-0.5">Practice the short /a/ vowel sound with m, s, t, c, p.</p>
-        </div>
-        <div class="no-print bg-amber-50 border border-amber-200 rounded-2xl px-3.5 py-2 text-xs text-amber-900 font-semibold max-w-xs">
-          🔊 <span id="uiPhonemeTip">Tap any letter tile below to hear its pure phonetic sound (not its alphabet name).</span>
+          <p id="unitFocusDesc" class="text-sm text-slate-600">Tap any letter tile below to hear its pure phonetic sound.</p>
         </div>
       </div>
-
-      <div id="phonemeBoard" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4"></div>
+      <div id="phonemeBoard" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <button type="button" onclick="saySound('a',this)" class="tile bg-teal-50 border-2 border-teal-200 rounded-2xl p-4 text-center"><div class="text-4xl font-black text-teal-900">a</div><div class="text-xs font-bold text-teal-700 mt-1">🔊 apple (/a/)</div></button>
+        <button type="button" onclick="saySound('s',this)" class="tile bg-teal-50 border-2 border-teal-200 rounded-2xl p-4 text-center"><div class="text-4xl font-black text-teal-900">s</div><div class="text-xs font-bold text-teal-700 mt-1">🔊 sun (/s/)</div></button>
+        <button type="button" onclick="saySound('m',this)" class="tile bg-teal-50 border-2 border-teal-200 rounded-2xl p-4 text-center"><div class="text-4xl font-black text-teal-900">m</div><div class="text-xs font-bold text-teal-700 mt-1">🔊 map (/m/)</div></button>
+        <button type="button" onclick="saySound('t',this)" class="tile bg-teal-50 border-2 border-teal-200 rounded-2xl p-4 text-center"><div class="text-4xl font-black text-teal-900">t</div><div class="text-xs font-bold text-teal-700 mt-1">🔊 top (/t/)</div></button>
+      </div>
     </section>
 
-    <!-- Step 2: Word Blender -->
-    <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-xs border border-slate-200/80 print-card">
+    <section class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full mb-1.5">
-            Step 2 • Tap-to-Blend Words
-          </span>
-          <h3 id="uiBlendHeading" class="text-lg sm:text-xl font-extrabold text-slate-900">
-            Tap Each Sound, Then Blend the Word
-          </h3>
+          <span class="inline-block text-xs font-extrabold uppercase text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full mb-1">Step 2 • Tap-to-Blend Words</span>
+          <h3 id="uiBlendHeading" class="text-lg sm:text-xl font-extrabold text-slate-900">Tap Each Sound, Then Blend the Word</h3>
         </div>
-        <div class="no-print flex items-center gap-2">
-          <button id="btnSoundOut" type="button" class="tap-target px-4 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
-            🐢 Sound Out Slowly
-          </button>
-          <button id="btnBlendWord" type="button" class="tap-target px-4 py-2 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
-            🐇 Say Whole Word
-          </button>
+        <div class="no-print flex gap-2">
+          <button id="btnSoundOut" type="button" class="px-4 py-2 rounded-2xl bg-indigo-600 text-white text-xs sm:text-sm font-bold">🐢 Sound Out Slowly</button>
+          <button id="btnBlendWord" type="button" class="px-4 py-2 rounded-2xl bg-teal-600 text-white text-xs sm:text-sm font-bold">🐇 Say Whole Word</button>
         </div>
       </div>
-
-      <div id="blenderStage" class="bg-slate-50 border-2 border-dashed border-slate-200 rounded-3xl p-5 flex flex-col items-center justify-center text-center mb-5">
+      <div class="bg-slate-50 border-2 border-dashed border-slate-200 rounded-3xl p-5 text-center mb-5">
         <div id="activeWordEmoji" class="text-4xl mb-2">🐱</div>
-        <div id="activeWordTiles" class="flex flex-wrap items-center justify-center gap-2.5 my-2"></div>
+        <div id="activeWordTiles" class="flex flex-wrap justify-center gap-2.5 my-2">
+          <button type="button" onclick="saySound('c',this)" class="tile min-w-[64px] h-16 px-4 rounded-2xl bg-white border-2 border-indigo-300 text-3xl font-black">c</button>
+          <button type="button" onclick="saySound('a',this)" class="tile min-w-[64px] h-16 px-4 rounded-2xl bg-white border-2 border-indigo-300 text-3xl font-black">a</button>
+          <button type="button" onclick="saySound('t',this)" class="tile min-w-[64px] h-16 px-4 rounded-2xl bg-white border-2 border-indigo-300 text-3xl font-black">t</button>
+        </div>
         <p id="activeWordGloss" class="text-sm font-bold text-teal-800 mt-1">cat</p>
-        <p class="text-xs text-slate-500 mt-1">Tap each letter box above to hear its individual sound</p>
       </div>
-
       <div id="wordBankGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
     </section>
 
-    <!-- Step 3: Decodable Story -->
-    <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-xs border border-slate-200/80 print-card">
-      <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+    <section class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full mb-1.5">
-            Step 3 • Decodable Story &amp; Fluency
-          </span>
+          <span class="inline-block text-xs font-extrabold uppercase text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full mb-1">Step 3 • Decodable Story</span>
           <h3 id="storyTitle" class="text-lg sm:text-xl font-extrabold text-slate-900">Sam the Cat</h3>
         </div>
-
-        <div class="no-print flex flex-wrap items-center gap-2">
-          <button id="btnReadSlow" type="button" class="tap-target px-3.5 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition">
-            🐢 Read Slow (0.75x)
-          </button>
-          <button id="btnReadNormal" type="button" class="tap-target px-3.5 py-2 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold transition">
-            🐇 Read Normal (1.0x)
-          </button>
+        <div class="no-print flex gap-2">
+          <button id="btnReadSlow" type="button" class="px-3.5 py-2 rounded-2xl bg-slate-100 text-xs sm:text-sm font-bold">🐢 Read Slow (0.75x)</button>
+          <button id="btnReadNormal" type="button" class="px-3.5 py-2 rounded-2xl bg-slate-800 text-white text-xs sm:text-sm font-bold">🐇 Read Normal (1.0x)</button>
         </div>
       </div>
-
-      <div id="storySentences" class="space-y-3 my-4"></div>
-
-      <div class="no-print mt-6 pt-5 border-t border-slate-200/80 grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-teal-50/70 border border-teal-200/80 rounded-2xl p-4">
+      <div id="storySentences" class="space-y-2.5 my-4"></div>
+      <div class="no-print mt-5 pt-4 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-teal-50/70 border border-teal-200 rounded-2xl p-4">
           <h4 class="text-sm font-extrabold text-teal-950 mb-1">🎙️ Read Aloud Practice</h4>
-          <p class="text-xs text-teal-800 mb-3">Read the story aloud into your microphone or practice with a partner, then mark complete to earn a star.</p>
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="micBtn" type="button" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">
-              🎙️ Start Mic Check
-            </button>
-            <button id="btnCompleteStory" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">
-              ⭐ I Read This Story!
-            </button>
-          </div>
-          <p id="micTranscript" class="text-xs text-slate-700 italic mt-2 hidden"></p>
+          <p class="text-xs text-teal-800 mb-3">Read the story aloud, then mark complete to earn a star.</p>
+          <button id="btnCompleteStory" type="button" class="px-4 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold">⭐ I Read This Story!</button>
         </div>
-
-        <div class="bg-indigo-50/70 border border-indigo-200/80 rounded-2xl p-4">
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4">
           <h4 class="text-sm font-extrabold text-indigo-950 mb-1">💡 Quick Check</h4>
-          <p id="compQuestion" class="text-xs sm:text-sm font-bold text-slate-800 mb-2.5"></p>
+          <p id="compQuestion" class="text-xs sm:text-sm font-bold text-slate-800 mb-2"></p>
           <div id="compOptions" class="flex flex-wrap gap-2"></div>
         </div>
       </div>
     </section>
 
-    <!-- Teacher Customizer Drawer -->
-    <details class="no-print bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
-      <summary class="cursor-pointer px-6 py-4 text-sm font-extrabold text-slate-700 hover:bg-slate-50 flex items-center justify-between">
-        <span>👩‍🏫 Teacher Customizer &amp; Class Link (?c=)</span>
-        <span class="text-xs font-semibold text-slate-400">Click to expand</span>
-      </summary>
-      <div class="p-6 pt-2 border-t border-slate-100 space-y-4">
-        <p class="text-xs text-slate-600">
-          Create a custom phonics word &amp; story unit for your class. Separate phonemes in each word with hyphens (for example: <code class="bg-slate-100 px-1.5 py-0.5 rounded">s-u-n, m-a-p, sh-i-p</code>).
-        </p>
+    <details class="no-print bg-white rounded-3xl border border-slate-200 overflow-hidden">
+      <summary class="cursor-pointer px-6 py-4 text-sm font-extrabold text-slate-700">👩‍🏫 Teacher Customizer &amp; Class Link (?c=)</summary>
+      <div class="p-6 pt-2 border-t border-slate-100 space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Custom Unit Title</label>
-            <input id="custTitle" type="text" placeholder="e.g., Short U & Digraph sh" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Target Letters/Sounds (comma-separated)</label>
-            <input id="custSounds" type="text" placeholder="e.g., u, s, m, sh" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-          </div>
+          <input id="custTitle" type="text" placeholder="Unit Title (e.g., Short U & sh)" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <input id="custSounds" type="text" placeholder="Sounds (e.g., u, s, m, sh)" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Hyphenated Words (comma-separated)</label>
-          <input id="custWords" type="text" placeholder="e.g., s-u-n, m-u-d, sh-i-p, f-i-sh" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Decodable Sentences (one per line)</label>
-          <textarea id="custStory" rows="3" placeholder="The sun is up.&#10;A fish is in the ship." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></textarea>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btnApplyCustom" type="button" class="px-4 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
-            🔗 Load &amp; Copy Class Link
-          </button>
-        </div>
+        <input id="custWords" type="text" placeholder="Hyphenated Words (e.g., s-u-n, m-u-d, sh-i-p)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+        <textarea id="custStory" rows="2" placeholder="Sentences (one per line)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></textarea>
+        <button id="btnApplyCustom" type="button" class="px-4 py-2 rounded-2xl bg-teal-600 text-white text-xs sm:text-sm font-bold">🔗 Load &amp; Copy Class Link</button>
       </div>
     </details>
-
   </main>
 
-  <!-- Printable PDF Report Modal -->
-  <div id="reportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 print-card space-y-5">
+  <div id="reportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-xl font-extrabold text-slate-900">🖨️ Phonics &amp; Reading Report</h3>
-        <button id="btnCloseModal" type="button" class="no-print text-slate-400 hover:text-slate-700 text-xl font-bold px-2">✕</button>
+        <h3 class="text-xl font-extrabold">🖨️ Phonics &amp; Reading Report</h3>
+        <button id="btnCloseModal" type="button" class="no-print text-xl font-bold px-2">✕</button>
       </div>
-
-      <div>
-        <label class="block text-xs font-bold text-slate-600 mb-1">Student Name</label>
-        <input id="studentNameInput" type="text" placeholder="Enter student name..."
-          class="w-full border border-slate-300 rounded-2xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500" />
+      <input id="studentNameInput" type="text" placeholder="Enter student name..." class="w-full border border-slate-300 rounded-2xl px-4 py-2 text-sm font-semibold" />
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex justify-between items-center">
+        <div class="text-2xl font-black text-amber-950">⭐ <span id="modalStarCount">0</span> Stars</div>
+        <div id="reportDate" class="text-xs font-semibold text-amber-900"></div>
       </div>
-
-      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center justify-between">
-        <div>
-          <div class="text-xs font-bold text-amber-800 uppercase">Total Stars Earned</div>
-          <div class="text-2xl font-black text-amber-950">⭐ <span id="modalStarCount">0</span></div>
-        </div>
-        <div class="text-right text-xs text-amber-900 font-semibold" id="reportDate"></div>
-      </div>
-
-      <div>
-        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Completed Phonics Units</h4>
-        <ul id="completedList" class="space-y-1.5 text-sm text-slate-700 max-h-44 overflow-y-auto"></ul>
-      </div>
-
-      <div class="no-print flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200">
-        <button id="btnPrintReport" type="button" class="px-5 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-xs transition">
-          🖨️ Print / Save PDF
-        </button>
-
-        <div id="clearLogGroup" class="flex items-center gap-2">
-          <button id="btnClearStep1" type="button" class="px-3.5 py-2 rounded-2xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 text-xs font-bold transition">
-            🗑️ Clear Student Session Log
-          </button>
-          <div id="clearConfirmBox" class="hidden items-center gap-1.5">
+      <ul id="completedList" class="space-y-1.5 text-sm max-h-40 overflow-y-auto"></ul>
+      <div class="no-print flex justify-between items-center pt-3 border-t border-slate-200">
+        <button id="btnPrintReport" type="button" class="px-4 py-2 rounded-2xl bg-teal-600 text-white text-sm font-bold">🖨️ Print / Save PDF</button>
+        <div class="flex items-center gap-2">
+          <button id="btnClearStep1" type="button" class="px-3 py-2 rounded-2xl bg-slate-100 text-xs font-bold">🗑️ Clear Log</button>
+          <div id="clearConfirmBox" class="hidden items-center gap-1">
             <button id="btnClearYes" type="button" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">Yes, Reset</button>
-            <button id="btnClearNo" type="button" class="px-3 py-1.5 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold">Cancel</button>
+            <button id="btnClearNo" type="button" class="px-3 py-1.5 rounded-xl bg-slate-200 text-xs font-bold">Cancel</button>
           </div>
         </div>
       </div>
@@ -292,782 +166,88 @@
   </div>
 
   <script>
-    (function() {
-      var PHONEME_MAP = {
-        'a':   { say: 'aah',  rate: 0.92 },
-        'e':   { say: 'eh',   rate: 0.95 },
-        'i':   { say: 'ih',   rate: 0.95 },
-        'o':   { say: 'aw',   rate: 0.92 },
-        'u':   { say: 'uh',   rate: 0.95 },
-        'a_e': { say: 'ay',   rate: 0.92 },
-        'ai':  { say: 'ay',   rate: 0.92 },
-        'ay':  { say: 'ay',   rate: 0.92 },
-        'ee':  { say: 'ee',   rate: 0.92 },
-        'ea':  { say: 'ee',   rate: 0.92 },
-        'i_e': { say: 'eye',  rate: 0.92 },
-        'igh': { say: 'eye',  rate: 0.92 },
-        'o_e': { say: 'oh',   rate: 0.92 },
-        'oa':  { say: 'oh',   rate: 0.92 },
-        'u_e': { say: 'oo',   rate: 0.92 },
-        'oo':  { say: 'oo',   rate: 0.92 },
-        'ar':  { say: 'are',  rate: 0.92 },
-        'or':  { say: 'or',   rate: 0.92 },
-        'er':  { say: 'er',   rate: 0.92 },
-        'b':   { say: 'buh',  rate: 1.15 },
-        'c':   { say: 'kuh',  rate: 1.15 },
-        'k':   { say: 'kuh',  rate: 1.15 },
-        'ck':  { say: 'kuh',  rate: 1.15 },
-        'd':   { say: 'duh',  rate: 1.15 },
-        'f':   { say: 'fuh',  rate: 1.15 },
-        'ff':  { say: 'fuh',  rate: 1.15 },
-        'g':   { say: 'guh',  rate: 1.15 },
-        'h':   { say: 'huh',  rate: 1.15 },
-        'j':   { say: 'juh',  rate: 1.15 },
-        'l':   { say: 'luh',  rate: 1.05 },
-        'll':  { say: 'luh',  rate: 1.05 },
-        'm':   { say: 'muh',  rate: 1.05 },
-        'n':   { say: 'nuh',  rate: 1.05 },
-        'p':   { say: 'puh',  rate: 1.15 },
-        'r':   { say: 'ruh',  rate: 1.05 },
-        's':   { say: 'suh',  rate: 1.15 },
-        'ss':  { say: 'suh',  rate: 1.15 },
-        't':   { say: 'tuh',  rate: 1.15 },
-        'v':   { say: 'vuh',  rate: 1.05 },
-        'w':   { say: 'wuh',  rate: 1.1 },
-        'y':   { say: 'yuh',  rate: 1.1 },
-        'z':   { say: 'zuh',  rate: 1.05 },
-        'sh':  { say: 'shuh', rate: 1.15 },
-        'ch':  { say: 'chuh', rate: 1.15 },
-        'th':  { say: 'thuh', rate: 1.15 },
-        'wh':  { say: 'wuh',  rate: 1.1 },
-        'ng':  { say: 'ung',  rate: 1.0 },
-        'st':  { say: 'stuh', rate: 1.1 },
-        'bl':  { say: 'bluh', rate: 1.1 },
-        'tr':  { say: 'truh', rate: 1.1 },
-        'gr':  { say: 'gruh', rate: 1.1 }
-      };
+    var SOUNDS = {
+      a:'aah', e:'eh', i:'ih', o:'aw', u:'uh',
+      a_e:'ay', ai:'ay', ay:'ay', ee:'ee', ea:'ee', i_e:'eye', o_e:'oh', oa:'oh', u_e:'oo',
+      ar:'are', or:'or', er:'er',
+      b:'buh', c:'kuh', k:'kuh', ck:'kuh', d:'duh', f:'fuh', g:'guh', h:'huh', j:'juh',
+      l:'luh', m:'muh', n:'nuh', p:'puh', r:'ruh', s:'suh', t:'tuh', v:'vuh', w:'wuh', y:'yuh', z:'zuh',
+      sh:'shuh', ch:'chuh', th:'thuh', wh:'wuh', ng:'ung', st:'stuh', bl:'bluh', tr:'truh', gr:'gruh'
+    };
+    function saySound(g, el) {
+      if (el) { el.classList.add('speaking'); setTimeout(function(){ el.classList.remove('speaking'); }, 400); }
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(SOUNDS[String(g).toLowerCase()] || g);
+      u.lang = 'en-US'; u.rate = 1.08;
+      window.speechSynthesis.speak(u);
+    }
+    function sayText(txt, rate) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'en-US'; u.rate = rate || 1.0;
+      window.speechSynthesis.speak(u);
+    }
 
-      function speakPhoneme(grapheme, tileEl) {
-        var key = String(grapheme || '').toLowerCase().trim();
-        var spec = PHONEME_MAP[key];
-
-        if (tileEl) {
-          tileEl.classList.add('speaking');
-          setTimeout(function() { tileEl.classList.remove('speaking'); }, 420);
-        }
-
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-          var utter = new SpeechSynthesisUtterance(spec ? spec.say : key);
-          utter.lang = 'en-US';
-          utter.rate = spec && spec.rate ? spec.rate : 1.0;
-          utter.pitch = 1.02;
-          window.speechSynthesis.speak(utter);
-        }
-      }
-
-      function speakText(text, rate) {
-        if (!('speechSynthesis' in window)) return;
-        window.speechSynthesis.cancel();
-        var utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'en-US';
-        utter.rate = rate || 1.0;
-        window.speechSynthesis.speak(utter);
-      }
-
-      var UI_STRINGS = {
-        en: { choose: "Choose a Phonics & Reading Unit", tip: "Tap any letter tile below to hear its pure phonetic sound (not its alphabet name).", blend: "Tap Each Sound, Then Blend the Word" },
-        es: { choose: "Elige una unidad de fonética y lectura", tip: "Toca cualquier letra para escuchar su sonido fonético puro.", blend: "Toca cada sonido y luego une la palabra" },
-        ar: { choose: "اختر وحدة الصوتيات والقراءة", tip: "اضغط على أي حرف لسماع صوته الصوتي الصحيح.", blend: "اضغط على كل صوت ثم ادمج الكلمة" },
-        zh: { choose: "选择自然拼读与阅读单元", tip: "点击任意字母卡片，听它的纯正自然拼读发音。", blend: "逐个点击发音，然后拼读整个单词" },
-        uk: { choose: "Оберіть розділ фонетики та читання", tip: "Натисніть на будь-яку літеру, щоб почути її чистий звук.", blend: "Натискайте кожен звук, а потім прочитайте слово" },
-        vi: { choose: "Chọn bài học Ngữ âm & Tập đọc", tip: "Chạm vào bất kỳ chữ cái nào để nghe âm chuẩn của nó.", blend: "Chạm từng âm, sau đó ghép thành từ" },
-        prs: { choose: "یک بخش آواشناسی و خواندن را انتخاب کنید", tip: "روی هر حرف بزنید تا صدای اصلی آن را بشنوید.", blend: "روی هر صدا بزنید و سپس کلمه را بخوانید" },
-        ps: { choose: "د غږپوهنې او لوستلو یوه برخه وټاکئ", tip: "پر هر توري کلیک وکړئ ترڅو یې اصلي غږ واورئ.", blend: "پر هر غږ کلیک وکړئ او بیا کلمه ولولئ" },
-        fr: { choose: "Choisissez une unité de phonétique et lecture", tip: "Appuyez sur une lettre pour entendre son son phonétique pur.", blend: "Appuyez sur chaque son, puis fusionnez le mot" },
-        pt: { choose: "Escolha uma unidade de fonética e leitura", tip: "Toque em qualquer letra para ouvir seu som fonético puro.", blend: "Toque em cada som e depois junte a palavra" },
-        tl: { choose: "Pumili ng Yunit sa Phonics at Pagbasa", tip: "I-tap ang anumang letra upang marinig ang tunog nito.", blend: "I-tap ang bawat tunog, pagkatapos ay buuin ang salita" },
-        ko: { choose: "파닉스 및 읽기 단원 선택", tip: "글자 타일을 눌러 정확한 파닉스 음가를 들어보세요.", blend: "각 소리를 누른 다음 단어를 이어 읽어보세요" }
-      };
-
-      var CURRICULUM = {
-        kids: [
-          {
-            id: "k1", shortLabel: "Short a", title: "Unit 1: Short /a/ & First Consonants",
-            desc: "Practice the short /a/ vowel sound with m, s, t, c, p.",
-            phonemes: [{ g: "a", hint: "apple (/a/)" }, { g: "s", hint: "sun (/s/)" }, { g: "m", hint: "map (/m/)" }, { g: "t", hint: "top (/t/)" }],
-            words: [
-              { word: "cat", parts: ["c", "a", "t"], emoji: "🐱", gloss: { es: "gato", ar: "قطة", zh: "猫", uk: "кіт", vi: "con mèo", prs: "پشک", ps: "پیشو", fr: "chat", pt: "gato", tl: "pusa", ko: "고양이" } },
-              { word: "mat", parts: ["m", "a", "t"], emoji: "🧶", gloss: { es: "tapete", ar: "سجادة", zh: "垫子", uk: "килимок", vi: "tấm thảm", prs: "فرش", ps: "فرش", fr: "tapis", pt: "tapete", tl: "banig", ko: "매트" } },
-              { word: "sat", parts: ["s", "a", "t"], emoji: "🪑", gloss: { es: "se sentó", ar: "جلس", zh: "坐下", uk: "сів", vi: "đã ngồi", prs: "نشست", ps: "کښېناست", fr: "s'est assis", pt: "sentou", tl: "umupo", ko: "앉았다" } },
-              { word: "map", parts: ["m", "a", "p"], emoji: "🗺️", gloss: { es: "mapa", ar: "خريطة", zh: "地图", uk: "карта", vi: "bản đồ", prs: "نقشه", ps: "نقشه", fr: "carte", pt: "mapa", tl: "mapa", ko: "지도" } }
-            ],
-            storyTitle: "Sam the Cat",
-            story: ["Sam is a fat cat.", "Sam sat on a red mat.", "Pat has a map for Sam."],
-            question: "Where did Sam sit?", options: ["On a red mat", "In a big bus"], answer: 0
-          },
-          {
-            id: "k2", shortLabel: "Short i", title: "Unit 2: Short /i/ & Stop Sounds",
-            desc: "Blend short /i/ with p, g, s, t, b.",
-            phonemes: [{ g: "i", hint: "igloo (/i/)" }, { g: "p", hint: "pig (/p/)" }, { g: "g", hint: "goat (/g/)" }, { g: "b", hint: "ball (/b/)" }],
-            words: [
-              { word: "pig", parts: ["p", "i", "g"], emoji: "🐷", gloss: { es: "cerdo", ar: "خنزير", zh: "猪", uk: "порося", vi: "con lợn", prs: "خوک", ps: "خوګ", fr: "cochon", pt: "porco", tl: "baboy", ko: "돼지" } },
-              { word: "sit", parts: ["s", "i", "t"], emoji: "💺", gloss: { es: "sentarse", ar: "يجلس", zh: "坐", uk: "сидіти", vi: "ngồi", prs: "نشستن", ps: "کښېناستل", fr: "s'asseoir", pt: "sentar", tl: "umupo", ko: "앉다" } },
-              { word: "big", parts: ["b", "i", "g"], emoji: "🐘", gloss: { es: "grande", ar: "كبير", zh: "大的", uk: "великий", vi: "to lớn", prs: "بزرگ", ps: "لوی", fr: "grand", pt: "grande", tl: "malaki", ko: "큰" } },
-              { word: "pin", parts: ["p", "i", "n"], emoji: "📌", gloss: { es: "alfiler", ar: "دبوس", zh: "别针", uk: "шпилька", vi: "cái ghim", prs: "سنجاق", ps: "ستن", fr: "épingle", pt: "alfinete", tl: "aspile", ko: "핀" } }
-            ],
-            storyTitle: "Tim the Big Pig",
-            story: ["Tim is a big pink pig.", "Tim can sit in the pit.", "Tim has a tin pin."],
-            question: "What kind of animal is Tim?", options: ["A big pink pig", "A small green frog"], answer: 0
-          },
-          {
-            id: "k3", shortLabel: "Short o", title: "Unit 3: Short /o/ Word Families",
-            desc: "Hear the open short /o/ sound in dog, box, hot, pot.",
-            phonemes: [{ g: "o", hint: "octopus (/o/)" }, { g: "d", hint: "dog (/d/)" }, { g: "h", hint: "hat (/h/)" }, { g: "n", hint: "net (/n/)" }],
-            words: [
-              { word: "dog", parts: ["d", "o", "g"], emoji: "🐶", gloss: { es: "perro", ar: "كلب", zh: "狗", uk: "собака", vi: "con chó", prs: "سگ", ps: "سپی", fr: "chien", pt: "cachorro", tl: "aso", ko: "개" } },
-              { word: "hot", parts: ["h", "o", "t"], emoji: "☀️", gloss: { es: "caliente", ar: "حار", zh: "热的", uk: "гарячий", vi: "nóng", prs: "داغ", ps: "تود", fr: "chaud", pt: "quente", tl: "mainit", ko: "뜨거운" } },
-              { word: "pot", parts: ["p", "o", "t"], emoji: "🍲", gloss: { es: "olla", ar: "قدر", zh: "锅", uk: "каструля", vi: "cái nồi", prs: "دیگ", ps: "دیګ", fr: "marmite", pt: "panela", tl: "palayok", ko: "냄비" } },
-              { word: "hop", parts: ["h", "o", "p"], emoji: "🐇", gloss: { es: "saltar", ar: "يقفز", zh: "单脚跳", uk: "стрибати", vi: "nhảy lò cò", prs: "جهیدن", ps: "ټوپ وهل", fr: "sautiller", pt: "pular", tl: "lumukso", ko: "깡충 뛰다" } }
-            ],
-            storyTitle: "Bob the Dog",
-            story: ["Bob is a brown dog.", "Bob can hop on a log.", "It is hot in the sun, so Bob stops."],
-            question: "What can Bob do on a log?", options: ["Hop on a log", "Swim in a pond"], answer: 0
-          },
-          {
-            id: "k4", shortLabel: "Short e & u", title: "Unit 4: Short /e/ & Short /u/",
-            desc: "Contrast short /e/ (red, pen) and short /u/ (sun, bus).",
-            phonemes: [{ g: "e", hint: "egg (/e/)" }, { g: "u", hint: "umbrella (/u/)" }, { g: "r", hint: "run (/r/)" }, { g: "l", hint: "leg (/l/)" }],
-            words: [
-              { word: "red", parts: ["r", "e", "d"], emoji: "🟥", gloss: { es: "rojo", ar: "أحمر", zh: "红色", uk: "червоний", vi: "màu đỏ", prs: "سرخ", ps: "سور", fr: "rouge", pt: "vermelho", tl: "pula", ko: "빨간색" } },
-              { word: "pen", parts: ["p", "e", "n"], emoji: "🖊️", gloss: { es: "pluma", ar: "قلم", zh: "钢笔", uk: "ручка", vi: "cây bút", prs: "قلم", ps: "قلم", fr: "stylo", pt: "caneta", tl: "panulat", ko: "펜" } },
-              { word: "sun", parts: ["s", "u", "n"], emoji: "🌞", gloss: { es: "sol", ar: "شمس", zh: "太阳", uk: "сонце", vi: "mặt trời", prs: "آفتاب", ps: "لمر", fr: "soleil", pt: "sol", tl: "araw", ko: "태양" } },
-              { word: "bus", parts: ["b", "u", "s"], emoji: "🚌", gloss: { es: "autobús", ar: "حافلة", zh: "公交车", uk: "автобус", vi: "xe buýt", prs: "بس", ps: "بس", fr: "bus", pt: "ônibus", tl: "bus", ko: "버스" } }
-            ],
-            storyTitle: "The Red Bus",
-            story: ["Ten kids get on the red bus.", "The sun is up in the sky.", "Ben has a red pen in his bag."],
-            question: "How many kids get on the red bus?", options: ["Ten kids", "Two kids"], answer: 0
-          },
-          {
-            id: "k5", shortLabel: "sh & ch", title: "Unit 5: Digraphs sh & ch",
-            desc: "Two letters make one brand-new sound: /sh/ and /ch/.",
-            phonemes: [{ g: "sh", hint: "ship (/sh/)" }, { g: "ch", hint: "chin (/ch/)" }, { g: "f", hint: "fish (/f/)" }, { g: "ck", hint: "duck (/k/)" }],
-            words: [
-              { word: "ship", parts: ["sh", "i", "p"], emoji: "🚢", gloss: { es: "barco", ar: "سفينة", zh: "轮船", uk: "корабель", vi: "con tàu", prs: "کشتی", ps: "بیړۍ", fr: "navire", pt: "navio", tl: "barko", ko: "배" } },
-              { word: "fish", parts: ["f", "i", "sh"], emoji: "🐟", gloss: { es: "pez", ar: "سمكة", zh: "鱼", uk: "риба", vi: "con cá", prs: "ماهی", ps: "کب", fr: "poisson", pt: "peixe", tl: "isda", ko: "물고기" } },
-              { word: "chin", parts: ["ch", "i", "n"], emoji: "😊", gloss: { es: "barbilla", ar: "ذقن", zh: "下巴", uk: "підборіддя", vi: "cằm", prs: "زنخ", ps: "زنه", fr: "menton", pt: "queixo", tl: "baba", ko: "턱" } },
-              { word: "duck", parts: ["d", "u", "ck"], emoji: "🦆", gloss: { es: "pato", ar: "بطة", zh: "鸭子", uk: "качка", vi: "con vịt", prs: "مرغابی", ps: "هیلۍ", fr: "canard", pt: "pato", tl: "bibe", ko: "오리" } }
-            ],
-            storyTitle: "A Fish by the Ship",
-            story: ["Chad sees a big ship at the dock.", "A little fish swims past the ship.", "A duck sits on a rock."],
-            question: "What swims past the ship?", options: ["A little fish", "A big dog"], answer: 0
-          },
-          {
-            id: "k6", shortLabel: "th & wh", title: "Unit 6: Digraphs th & wh",
-            desc: "Practice /th/ (this, path) and /wh/ (when, whale).",
-            phonemes: [{ g: "th", hint: "thin (/th/)" }, { g: "wh", hint: "when (/wh/)" }, { g: "w", hint: "web (/w/)" }, { g: "ng", hint: "ring (/ng/)" }],
-            words: [
-              { word: "thin", parts: ["th", "i", "n"], emoji: "📏", gloss: { es: "delgado", ar: "نحيف", zh: "薄的", uk: "тонкий", vi: "mỏng", prs: "باریک", ps: "نری", fr: "mince", pt: "fino", tl: "manipis", ko: "얇은" } },
-              { word: "path", parts: ["p", "a", "th"], emoji: "🛤️", gloss: { es: "camino", ar: "ممر", zh: "小路", uk: "стежка", vi: "lối đi", prs: "راه", ps: "لاره", fr: "sentier", pt: "caminho", tl: "landas", ko: "길" } },
-              { word: "when", parts: ["wh", "e", "n"], emoji: "⏰", gloss: { es: "cuándo", ar: "متى", zh: "什么时候", uk: "коли", vi: "khi nào", prs: "چه وقت", ps: "کله", fr: "quand", pt: "quando", tl: "kailan", ko: "언제" } },
-              { word: "ring", parts: ["r", "i", "ng"], emoji: "💍", gloss: { es: "anillo", ar: "خاتم", zh: "戒指", uk: "кільце", vi: "chiếc nhẫn", prs: "انگشتر", ps: "ګوتمه", fr: "bague", pt: "anel", tl: "singsing", ko: "반지" } }
-            ],
-            storyTitle: "On the Park Path",
-            story: ["Beth walks on a thin path.", "When she stops, she hears a bell ring.", "Thank you for walking with me!"],
-            question: "What does Beth hear when she stops?", options: ["A bell ring", "A train horn"], answer: 0
-          },
-          {
-            id: "k7", shortLabel: "Magic e", title: "Unit 7: Silent Magic e (Long Vowels)",
-            desc: "Silent e at the end makes the first vowel say its long sound.",
-            phonemes: [{ g: "a_e", hint: "cake (/ay/)" }, { g: "i_e", hint: "bike (/eye/)" }, { g: "o_e", hint: "home (/oh/)" }, { g: "k", hint: "kite (/k/)" }],
-            words: [
-              { word: "cake", parts: ["c", "a_e", "k"], emoji: "🎂", gloss: { es: "pastel", ar: "كعكة", zh: "蛋糕", uk: "торт", vi: "bánh ngọt", prs: "کیک", ps: "کیک", fr: "gâteau", pt: "bolo", tl: "keyk", ko: "케이크" } },
-              { word: "bike", parts: ["b", "i_e", "k"], emoji: "🚲", gloss: { es: "bicicleta", ar: "دراجة", zh: "自行车", uk: "велосипед", vi: "xe đạp", prs: "بایسکل", ps: "بایسکل", fr: "vélo", pt: "bicicleta", tl: "bisikleta", ko: "자전거" } },
-              { word: "home", parts: ["h", "o_e", "m"], emoji: "🏠", gloss: { es: "casa", ar: "منزل", zh: "家", uk: "дім", vi: "nhà", prs: "خانه", ps: "کور", fr: "maison", pt: "casa", tl: "bahay", ko: "집" } },
-              { word: "kite", parts: ["k", "i_e", "t"], emoji: "🪁", gloss: { es: "cometa", ar: "طائرة ورقية", zh: "风筝", uk: "повітряний змій", vi: "con diều", prs: "کاغذپران", ps: "کاغذپران", fr: "cerf-volant", pt: "pipa", tl: "saranggola", ko: "연" } }
-            ],
-            storyTitle: "Ride Home for Cake",
-            story: ["Jake rides his red bike home.", "He has a blue kite in his hand.", "At home, Mom made a sweet cake."],
-            question: "How does Jake get home?", options: ["He rides his red bike", "He takes a boat"], answer: 0
-          }
-        ],
-        older: [
-          {
-            id: "o1", shortLabel: "Short Vowels", title: "Unit 1: Core Short Vowels in Everyday Words",
-            desc: "Master crisp short vowel distinctions (/a/, /i/, /o/) in everyday vocabulary.",
-            phonemes: [{ g: "a", hint: "plan (/a/)" }, { g: "i", hint: "shift (/i/)" }, { g: "o", hint: "job (/o/)" }, { g: "s", hint: "sign (/s/)" }],
-            words: [
-              { word: "plan", parts: ["p", "l", "a", "n"], emoji: "📋", gloss: { es: "plan", ar: "خطة", zh: "计划", uk: "план", vi: "kế hoạch", prs: "پلان", ps: "پلان", fr: "plan", pt: "plano", tl: "plano", ko: "계획" } },
-              { word: "list", parts: ["l", "i", "st"], emoji: "📝", gloss: { es: "lista", ar: "قائمة", zh: "清单", uk: "список", vi: "danh sách", prs: "لست", ps: "لېست", fr: "liste", pt: "lista", tl: "listahan", ko: "목록" } },
-              { word: "job", parts: ["j", "o", "b"], emoji: "💼", gloss: { es: "trabajo", ar: "وظيفة", zh: "工作", uk: "робота", vi: "công việc", prs: "وظیفه", ps: "دنده", fr: "emploi", pt: "emprego", tl: "trabaho", ko: "직업" } },
-              { word: "bus", parts: ["b", "u", "s"], emoji: "🚌", gloss: { es: "autobús", ar: "حافلة", zh: "公交车", uk: "автобус", vi: "xe buýt", prs: "بس", ps: "بس", fr: "bus", pt: "ônibus", tl: "bus", ko: "버스" } }
-            ],
-            storyTitle: "Morning Shift Plan",
-            story: ["Carlos checks his task list at six.", "He takes the fast bus to his morning job.", "His plan is simple and clear."],
-            question: "When does Carlos check his task list?", options: ["At six in the morning", "At midnight"], answer: 0
-          },
-          {
-            id: "o2", shortLabel: "Digraphs", title: "Unit 2: Consonant Digraphs (sh, ch, th)",
-            desc: "Decode common workplace and community words with sh, ch, and th.",
-            phonemes: [{ g: "sh", hint: "shift (/sh/)" }, { g: "ch", hint: "check (/ch/)" }, { g: "th", hint: "thank (/th/)" }, { g: "ck", hint: "clock (/k/)" }],
-            words: [
-              { word: "shift", parts: ["sh", "i", "f", "t"], emoji: "⏱️", gloss: { es: "turno", ar: "نوبة عمل", zh: "班次", uk: "зміна", vi: "ca làm việc", prs: "شفت کاری", ps: "کاري شفټ", fr: "quart de travail", pt: "turno", tl: "shift", ko: "근무 교대" } },
-              { word: "check", parts: ["ch", "e", "ck"], emoji: "✅", gloss: { es: "revisar / cheque", ar: "يفحص", zh: "检查", uk: "перевірити", vi: "kiểm tra", prs: "چک کردن", ps: "کتل", fr: "vérifier", pt: "verificar", tl: "suriin", ko: "확인하다" } },
-              { word: "math", parts: ["m", "a", "th"], emoji: "➗", gloss: { es: "matemáticas", ar: "رياضيات", zh: "数学", uk: "математика", vi: "toán học", prs: "ریاضی", ps: "ریاضي", fr: "mathématiques", pt: "matemática", tl: "matematika", ko: "수학" } },
-              { word: "cash", parts: ["c", "a", "sh"], emoji: "💵", gloss: { es: "efectivo", ar: "نقد", zh: "现金", uk: "готівка", vi: "tiền mặt", prs: "پول نقد", ps: "نغدې پیسې", fr: "espèces", pt: "dinheiro", tl: "cash", ko: "현금" } }
-            ],
-            storyTitle: "Closing the Shop",
-            story: ["At the end of her shift, Nadia checks the cash box.", "She does quick math on the receipt pad.", "Then she locks the shop door."],
-            question: "What does Nadia check at the end of her shift?", options: ["The cash box", "A bus schedule"], answer: 0
-          },
-          {
-            id: "o3", shortLabel: "Blends", title: "Unit 3: Initial & Final Consonant Blends",
-            desc: "Hear both consonant sounds smoothly blended together (st, tr, gr, bl).",
-            phonemes: [{ g: "st", hint: "stop (/st/)" }, { g: "tr", hint: "train (/tr/)" }, { g: "gr", hint: "green (/gr/)" }, { g: "bl", hint: "block (/bl/)" }],
-            words: [
-              { word: "stop", parts: ["st", "o", "p"], emoji: "🛑", gloss: { es: "parada", ar: "توقف", zh: "停止/站", uk: "зупинка", vi: "điểm dừng", prs: "ایستگاه", ps: "تمځای", fr: "arrêt", pt: "parada", tl: "hinto", ko: "정류장" } },
-              { word: "trip", parts: ["tr", "i", "p"], emoji: "🧳", gloss: { es: "viaje", ar: "رحلة", zh: "旅行", uk: "поїздка", vi: "chuyến đi", prs: "سفر", ps: "سفر", fr: "voyage", pt: "viagem", tl: "biyahe", ko: "여행" } },
-              { word: "grab", parts: ["gr", "a", "b"], emoji: "🤝", gloss: { es: "agarrar", ar: "يمسك", zh: "抓住", uk: "схопити", vi: "lấy", prs: "گرفتن", ps: "نیول", fr: "attraper", pt: "pegar", tl: "kunin", ko: "잡다" } },
-              { word: "block", parts: ["bl", "o", "ck"], emoji: "🏙️", gloss: { es: "cuadra", ar: "مبنى سكني", zh: "街区", uk: "квартал", vi: "khu phố", prs: "بلاک", ps: "بلاک", fr: "pâté de maisons", pt: "quarteirão", tl: "bloke", ko: "블록" } }
-            ],
-            storyTitle: "Two Blocks to the Station",
-            story: ["Walk two blocks past the green park.", "Stop at the corner and grab a transit map.", "Your trip downtown takes ten minutes."],
-            question: "How long does the trip downtown take?", options: ["Ten minutes", "Two hours"], answer: 0
-          },
-          {
-            id: "o4", shortLabel: "Silent e", title: "Unit 4: VCe Long Vowel Pattern (Silent e)",
-            desc: "Recognize how silent final e signals a long vowel in academic & daily words.",
-            phonemes: [{ g: "a_e", hint: "date (/ay/)" }, { g: "i_e", hint: "time (/eye/)" }, { g: "o_e", hint: "note (/oh/)" }, { g: "u_e", hint: "rule (/oo/)" }],
-            words: [
-              { word: "date", parts: ["d", "a_e", "t"], emoji: "📅", gloss: { es: "fecha", ar: "تاريخ", zh: "日期", uk: "дата", vi: "ngày tháng", prs: "تاریخ", ps: "نېټه", fr: "date", pt: "data", tl: "petsa", ko: "날짜" } },
-              { word: "time", parts: ["t", "i_e", "m"], emoji: "⌚", gloss: { es: "hora / tiempo", ar: "وقت", zh: "时间", uk: "час", vi: "thời gian", prs: "وقت", ps: "وخت", fr: "heure", pt: "hora", tl: "oras", ko: "시간" } },
-              { word: "note", parts: ["n", "o_e", "t"], emoji: "🗒️", gloss: { es: "nota", ar: "ملاحظة", zh: "便条", uk: "записка", vi: "ghi chú", prs: "یادداشت", ps: "یادښت", fr: "note", pt: "nota", tl: "tala", ko: "메모" } },
-              { word: "rule", parts: ["r", "u_e", "l"], emoji: "⚖️", gloss: { es: "regla", ar: "قاعدة", zh: "规则", uk: "правило", vi: "quy tắc", prs: "قانون", ps: "قانون", fr: "règle", pt: "regra", tl: "patakaran", ko: "규칙" } }
-            ],
-            storyTitle: "Note on the Desk",
-            story: ["Maya writes the date and time on a note.", "She follows every safety rule in the lab.", "Her team finishes right on schedule."],
-            question: "What does Maya write on the note?", options: ["The date and time", "A grocery list"], answer: 0
-          },
-          {
-            id: "o5", shortLabel: "ee & ea", title: "Unit 5: Long /e/ Vowel Teams (ee & ea)",
-            desc: "Two vowels together make a clear long /ee/ sound in read, team, week, meet.",
-            phonemes: [{ g: "ee", hint: "week (/ee/)" }, { g: "ea", hint: "team (/ee/)" }, { g: "m", hint: "meet (/m/)" }, { g: "t", hint: "seat (/t/)" }],
-            words: [
-              { word: "week", parts: ["w", "ee", "k"], emoji: "🗓️", gloss: { es: "semana", ar: "أسبوع", zh: "周", uk: "тиждень", vi: "tuần", prs: "هفته", ps: "اونۍ", fr: "semaine", pt: "semana", tl: "linggo", ko: "주" } },
-              { word: "meet", parts: ["m", "ee", "t"], emoji: "🤝", gloss: { es: "reunirse", ar: "يجتمع", zh: "见面", uk: "зустрічатися", vi: "gặp gỡ", prs: "ملاقات کردن", ps: "لیدل", fr: "rencontrer", pt: "encontrar", tl: "magkita", ko: "만나다" } },
-              { word: "team", parts: ["t", "ea", "m"], emoji: "👥", gloss: { es: "equipo", ar: "فريق", zh: "团队", uk: "команда", vi: "đội nhóm", prs: "تیم", ps: "ټیم", fr: "équipe", pt: "equipe", tl: "koponan", ko: "팀" } },
-              { word: "read", parts: ["r", "ea", "d"], emoji: "📖", gloss: { es: "leer", ar: "يقرأ", zh: "阅读", uk: "читати", vi: "đọc", prs: "خواندن", ps: "لوستل", fr: "lire", pt: "ler", tl: "magbasa", ko: "읽다" } }
-            ],
-            storyTitle: "Weekly Study Team",
-            story: ["Each week, our study team meets after class.", "We read articles and share clear notes.", "Everyone speaks and learns together."],
-            question: "When does the study team meet?", options: ["Each week after class", "Once a year"], answer: 0
-          },
-          {
-            id: "o6", shortLabel: "ai & oa", title: "Unit 6: Long /a/ & /o/ Teams (ai, ay, oa)",
-            desc: "Decode high-frequency vowel teams in train, pay, road, goal.",
-            phonemes: [{ g: "ai", hint: "train (/ay/)" }, { g: "ay", hint: "day (/ay/)" }, { g: "oa", hint: "road (/oh/)" }, { g: "g", hint: "goal (/g/)" }],
-            words: [
-              { word: "train", parts: ["tr", "ai", "n"], emoji: "🚆", gloss: { es: "tren", ar: "قطار", zh: "火车", uk: "поїзд", vi: "tàu hỏa", prs: "قطار", ps: "اورګاډی", fr: "train", pt: "trem", tl: "tren", ko: "기차" } },
-              { word: "pay", parts: ["p", "ay"], emoji: "💳", gloss: { es: "pagar", ar: "يدفع", zh: "支付", uk: "платити", vi: "trả tiền", prs: "پرداختن", ps: "تادیه کول", fr: "payer", pt: "pagar", tl: "magbayad", ko: "지불하다" } },
-              { word: "road", parts: ["r", "oa", "d"], emoji: "🛣️", gloss: { es: "carretera", ar: "طريق", zh: "道路", uk: "дорога", vi: "con đường", prs: "سرک", ps: "سړک", fr: "route", pt: "estrada", tl: "kalsada", ko: "도로" } },
-              { word: "goal", parts: ["g", "oa", "l"], emoji: "🎯", gloss: { es: "meta", ar: "هدف", zh: "目标", uk: "мета", vi: "mục tiêu", prs: "هدف", ps: "موخه", fr: "objectif", pt: "meta", tl: "layunin", ko: "목표" } }
-            ],
-            storyTitle: "Commute by Train",
-            story: ["David takes the morning train instead of the main road.", "He can pay his fare with one tap.", "His goal is to arrive ten minutes early."],
-            question: "How does David pay his train fare?", options: ["With one tap", "With gold coins"], answer: 0
-          },
-          {
-            id: "o7", shortLabel: "R-Controlled", title: "Unit 7: R-Controlled Vowels (ar, or, er)",
-            desc: "When r follows a vowel, it changes the vowel sound (start, form, term).",
-            phonemes: [{ g: "ar", hint: "start (/ar/)" }, { g: "or", hint: "form (/or/)" }, { g: "er", hint: "term (/er/)" }, { g: "p", hint: "part (/p/)" }],
-            words: [
-              { word: "start", parts: ["st", "ar", "t"], emoji: "▶️", gloss: { es: "empezar", ar: "يبدأ", zh: "开始", uk: "починати", vi: "bắt đầu", prs: "شروع کردن", ps: "پیل کول", fr: "commencer", pt: "começar", tl: "magsimula", ko: "시작하다" } },
-              { word: "form", parts: ["f", "or", "m"], emoji: "📄", gloss: { es: "formulario", ar: "استمارة", zh: "表格", uk: "бланк", vi: "mẫu đơn", prs: "فورم", ps: "فورمه", fr: "formulaire", pt: "formulário", tl: "pormularyo", ko: "양식" } },
-              { word: "term", parts: ["t", "er", "m"], emoji: "🎓", gloss: { es: "semestre / término", ar: "فصل دراسي", zh: "学期", uk: "семестр", vi: "học kỳ", prs: "سمستر", ps: "سمسټر", fr: "trimestre", pt: "semestre", tl: "termino", ko: "학기" } },
-              { word: "card", parts: ["c", "ar", "d"], emoji: "🪪", gloss: { es: "tarjeta", ar: "بطاقة", zh: "卡片", uk: "картка", vi: "thẻ", prs: "کارت", ps: "کارت", fr: "carte", pt: "cartão", tl: "kard", ko: "카드" } }
-            ],
-            storyTitle: "Starting a New Term",
-            story: ["Before the fall term starts, fill out the short form.", "Show your student ID card at the front desk.", "You are ready to begin your classes."],
-            question: "What should you show at the front desk?", options: ["Your student ID card", "A library book"], answer: 0
-          }
-        ]
-      };
-
-      var RTL_LANGS = ['ar', 'prs', 'ps'];
-      var state = {
-        level: 'kids',
-        lang: 'en',
-        unitIdx: 0,
-        wordIdx: 0,
-        stars: 0,
-        completedUnits: [],
-        studentName: '',
-        customUnit: null
-      };
-
-      function loadState() {
-        try {
-          var saved = JSON.parse(localStorage.getItem('ell_phonics_reader_v5') || '{}');
-          if (typeof saved.stars === 'number') state.stars = saved.stars;
-          if (Array.isArray(saved.completedUnits)) state.completedUnits = saved.completedUnits;
-          if (typeof saved.studentName === 'string') state.studentName = saved.studentName;
-        } catch (e) {}
-
-        var params = new URLSearchParams(window.location.search);
-        if (params.get('level') === 'older') state.level = 'older';
-        if (params.get('level') === 'kids') state.level = 'kids';
-        if (params.get('lang') && UI_STRINGS[params.get('lang')]) state.lang = params.get('lang');
-
-        if (params.get('c')) {
-          try {
-            var decoded = JSON.parse(decodeURIComponent(escape(atob(params.get('c')))));
-            if (decoded && decoded.title && Array.isArray(decoded.words) && decoded.words.length) {
-              state.customUnit = decoded;
-            }
-          } catch (e) {}
-        }
-      }
-
-      function persistState() {
-        try {
-          localStorage.setItem('ell_phonics_reader_v5', JSON.stringify({
-            stars: state.stars,
-            completedUnits: state.completedUnits,
-            studentName: state.studentName
-          }));
-        } catch (e) {}
-      }
-
-      function showToast(msg) {
-        var el = document.getElementById('toast');
-        document.getElementById('toastText').textContent = msg;
-        el.classList.remove('hidden');
-        el.classList.add('flex');
-        clearTimeout(window._toastTimer);
-        window._toastTimer = setTimeout(function() {
-          el.classList.add('hidden');
-          el.classList.remove('flex');
-        }, 2800);
-      }
-
-      function getActiveUnits() {
-        var base = CURRICULUM[state.level] || CURRICULUM.kids;
-        return state.customUnit ? [state.customUnit].concat(base) : base;
-      }
-
-      function renderAll() {
-        document.body.classList.toggle('level-kids', state.level === 'kids');
-        document.body.classList.toggle('level-older', state.level === 'older');
-        document.documentElement.dir = RTL_LANGS.indexOf(state.lang) !== -1 ? 'rtl' : 'ltr';
-        document.getElementById('langSelect').value = state.lang;
-
-        var btnKids = document.getElementById('btnKids');
-        var btnOlder = document.getElementById('btnOlder');
-        btnKids.className = state.level === 'kids'
-          ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-teal-800 shadow-xs'
-          : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900';
-        btnOlder.className = state.level === 'older'
-          ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-teal-800 shadow-xs'
-          : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900';
-
-        var t = UI_STRINGS[state.lang] || UI_STRINGS.en;
-        document.getElementById('uiChooseUnit').textContent = t.choose;
-        document.getElementById('uiPhonemeTip').textContent = t.tip;
-        document.getElementById('uiBlendHeading').textContent = t.blend;
-        document.getElementById('starCount').textContent = state.stars;
-
-        var units = getActiveUnits();
-        if (state.unitIdx >= units.length) state.unitIdx = 0;
-        var unit = units[state.unitIdx];
-
-        document.getElementById('unitBadge').textContent = 'Unit ' + (state.unitIdx + 1) + ' of ' + units.length;
-
-        var tabsEl = document.getElementById('unitTabs');
-        tabsEl.innerHTML = '';
-        units.forEach(function(u, idx) {
-          var active = idx === state.unitIdx;
-          var done = state.completedUnits.indexOf(u.id) !== -1;
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'tap-target px-3 py-2 rounded-2xl border text-left transition flex flex-col justify-between ' +
-            (active ? 'bg-teal-600 text-white border-teal-600 shadow-xs' : 'bg-slate-50 hover:bg-teal-50/60 text-slate-800 border-slate-200');
-          var topSpan = document.createElement('span');
-          topSpan.className = 'text-[11px] font-bold opacity-80';
-          topSpan.textContent = done ? '⭐ Done' : 'Unit ' + (idx + 1);
-          var botSpan = document.createElement('span');
-          botSpan.className = 'text-xs sm:text-sm font-extrabold truncate';
-          botSpan.textContent = u.shortLabel || u.title;
-          btn.appendChild(topSpan);
-          btn.appendChild(botSpan);
-          btn.addEventListener('click', function() {
-            state.unitIdx = idx;
-            state.wordIdx = 0;
-            renderAll();
-          });
-          tabsEl.appendChild(btn);
-        });
-
-        document.getElementById('unitTitle').textContent = unit.title;
-        document.getElementById('unitFocusDesc').textContent = unit.desc;
-
-        var boardEl = document.getElementById('phonemeBoard');
-        boardEl.innerHTML = '';
-        unit.phonemes.forEach(function(p) {
-          var tile = document.createElement('button');
-          tile.type = 'button';
-          tile.className = 'phoneme-tile tap-target bg-teal-50/70 hover:bg-teal-100/80 border-2 border-teal-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer';
-          var big = document.createElement('span');
-          big.className = 'text-3xl sm:text-4xl font-black text-teal-900 tracking-wide';
-          big.textContent = p.g.replace('_e', ' _ e');
-          var hint = document.createElement('span');
-          hint.className = 'text-xs font-bold text-teal-700 mt-1';
-          hint.textContent = '🔊 ' + p.hint;
-          tile.appendChild(big);
-          tile.appendChild(hint);
-          tile.addEventListener('click', function() {
-            speakPhoneme(p.g, tile);
-          });
-          boardEl.appendChild(tile);
-        });
-
-        renderBlender();
-        renderWordBank();
-        renderStory();
-      }
-
-      function renderBlender() {
-        var unit = getActiveUnits()[state.unitIdx];
-        var w = unit.words[state.wordIdx] || unit.words[0];
-        document.getElementById('activeWordEmoji').textContent = w.emoji || '🔤';
-
-        var tilesEl = document.getElementById('activeWordTiles');
-        tilesEl.innerHTML = '';
-        w.parts.forEach(function(part, idx) {
-          var box = document.createElement('button');
-          box.type = 'button';
-          box.id = 'blendTile_' + idx;
-          box.className = 'phoneme-tile min-w-[64px] h-16 px-4 rounded-2xl bg-white border-2 border-indigo-300 hover:border-indigo-500 text-2xl sm:text-3xl font-black text-slate-900 shadow-xs flex items-center justify-center cursor-pointer';
-          box.textContent = part.replace('_e', ' _ e');
-          box.addEventListener('click', function() {
-            speakPhoneme(part, box);
-          });
-          tilesEl.appendChild(box);
-        });
-
-        var glossText = (state.lang !== 'en' && w.gloss && w.gloss[state.lang])
-          ? w.word + ' — ' + w.gloss[state.lang]
-          : w.word;
-        document.getElementById('activeWordGloss').textContent = glossText;
-      }
-
-      function renderWordBank() {
-        var unit = getActiveUnits()[state.unitIdx];
-        var gridEl = document.getElementById('wordBankGrid');
-        gridEl.innerHTML = '';
-        unit.words.forEach(function(w, idx) {
-          var active = idx === state.wordIdx;
-          var gloss = (state.lang !== 'en' && w.gloss && w.gloss[state.lang]) ? ' (' + w.gloss[state.lang] + ')' : '';
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'tap-target px-4 py-3 rounded-2xl border-2 text-left transition flex items-center justify-between ' +
-            (active ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white hover:bg-indigo-50/60 text-slate-800 border-slate-200');
-          var left = document.createElement('span');
-          left.className = 'font-extrabold text-sm sm:text-base';
-          left.textContent = (w.emoji || '🔤') + ' ' + w.word + gloss;
-          var right = document.createElement('span');
-          right.className = 'text-xs font-bold opacity-80';
-          right.textContent = '🔊';
-          btn.appendChild(left);
-          btn.appendChild(right);
-          btn.addEventListener('click', function() {
-            state.wordIdx = idx;
-            renderBlender();
-            renderWordBank();
-            speakText(w.word, 0.9);
-          });
-          gridEl.appendChild(btn);
-        });
-      }
-
-      function renderStory() {
-        var unit = getActiveUnits()[state.unitIdx];
-        document.getElementById('storyTitle').textContent = unit.storyTitle;
-
-        var listEl = document.getElementById('storySentences');
-        listEl.innerHTML = '';
-        unit.story.forEach(function(sent) {
-          var row = document.createElement('div');
-          row.className = 'flex items-center justify-between gap-3 bg-slate-50 hover:bg-emerald-50/50 border border-slate-200/80 rounded-2xl px-4 py-3 transition';
-          var p = document.createElement('p');
-          p.className = 'text-base sm:text-lg font-bold text-slate-900 leading-relaxed';
-          p.textContent = sent;
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.setAttribute('aria-label', 'Listen to sentence');
-          btn.className = 'no-print shrink-0 w-10 h-10 rounded-xl bg-white border border-slate-300 hover:border-teal-500 text-teal-700 font-bold flex items-center justify-center shadow-2xs';
-          btn.textContent = '🔊';
-          btn.addEventListener('click', function() {
-            speakText(sent, 0.85);
-          });
-          row.appendChild(p);
-          row.appendChild(btn);
-          listEl.appendChild(row);
-        });
-
-        document.getElementById('compQuestion').textContent = unit.question;
-        var optEl = document.getElementById('compOptions');
-        optEl.innerHTML = '';
-        unit.options.forEach(function(opt, idx) {
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 text-xs sm:text-sm font-bold text-indigo-950 transition';
-          btn.textContent = opt;
-          btn.addEventListener('click', function() {
-            if (idx === unit.answer) {
-              awardStar(unit.id + '_comp', '⭐ Great comprehension! +1 Star');
-            } else {
-              showToast('Try reading the story again and check your answer!');
-            }
-          });
-          optEl.appendChild(btn);
-        });
-      }
-
-      function awardStar(key, message) {
-        if (state.completedUnits.indexOf(key) === -1) {
-          state.completedUnits.push(key);
-          state.stars += 1;
-          persistState();
-          document.getElementById('starCount').textContent = state.stars;
-          renderAll();
-          showToast(message);
-        } else {
-          showToast('⭐ Already earned a star for this activity!');
-        }
-      }
-
-      document.getElementById('btnKids').addEventListener('click', function() {
-        state.level = 'kids';
-        state.unitIdx = 0;
-        state.wordIdx = 0;
-        renderAll();
-      });
-
-      document.getElementById('btnOlder').addEventListener('click', function() {
-        state.level = 'older';
-        state.unitIdx = 0;
-        state.wordIdx = 0;
-        renderAll();
-      });
-
-      document.getElementById('langSelect').addEventListener('change', function(e) {
-        state.lang = e.target.value;
-        renderAll();
-      });
-
-      document.getElementById('btnSoundOut').addEventListener('click', function() {
-        var unit = getActiveUnits()[state.unitIdx];
-        var w = unit.words[state.wordIdx] || unit.words[0];
-        w.parts.forEach(function(part, idx) {
-          setTimeout(function() {
-            var tileEl = document.getElementById('blendTile_' + idx);
-            speakPhoneme(part, tileEl);
-          }, idx * 650);
-        });
-        setTimeout(function() {
-          speakText(w.word, 0.85);
-        }, w.parts.length * 650 + 250);
-      });
-
-      document.getElementById('btnBlendWord').addEventListener('click', function() {
-        var unit = getActiveUnits()[state.unitIdx];
-        var w = unit.words[state.wordIdx] || unit.words[0];
-        speakText(w.word, 0.95);
-      });
-
-      document.getElementById('btnReadSlow').addEventListener('click', function() {
-        var unit = getActiveUnits()[state.unitIdx];
-        speakText(unit.story.join(' '), 0.75);
-      });
-
-      document.getElementById('btnReadNormal').addEventListener('click', function() {
-        var unit = getActiveUnits()[state.unitIdx];
-        speakText(unit.story.join(' '), 1.0);
-      });
-
-      document.getElementById('btnCompleteStory').addEventListener('click', function() {
-        var unit = getActiveUnits()[state.unitIdx];
-        awardStar(unit.id, '⭐ Completed "' + unit.storyTitle + '"! +1 Star');
-      });
-
-      var recognition = null;
-      document.getElementById('micBtn').addEventListener('click', function() {
-        var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        var outEl = document.getElementById('micTranscript');
-        var micBtn = document.getElementById('micBtn');
-        if (!SpeechRec) {
-          showToast('Microphone speech recognition is not supported in this browser—use "I Read This Story!" instead.');
-          return;
-        }
-        if (recognition) {
-          recognition.stop();
-          recognition = null;
-          micBtn.textContent = '🎙️ Start Mic Check';
-          return;
-        }
-        recognition = new SpeechRec();
-        recognition.lang = 'en-US';
-        recognition.interimResults = false;
-        micBtn.textContent = '⏹️ Listening...';
-        outEl.classList.remove('hidden');
-        outEl.textContent = 'Listening... read the sentences aloud!';
-
-        recognition.onresult = function(e) {
-          var heard = e.results[0][0].transcript;
-          outEl.textContent = 'Heard: "' + heard + '"';
-          var unit = getActiveUnits()[state.unitIdx];
-          awardStar(unit.id, '⭐ Completed "' + unit.storyTitle + '"! +1 Star');
-        };
-        recognition.onerror = function() {
-          outEl.textContent = 'Could not hear clearly—try again or click "I Read This Story!"';
-        };
-        recognition.onend = function() {
-          recognition = null;
-          micBtn.textContent = '🎙️ Start Mic Check';
-        };
-        recognition.start();
-      });
-
-      function fallbackCopy(text) {
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast('🔗 Custom unit loaded & Class Link copied!');
-      }
-
-      document.getElementById('btnApplyCustom').addEventListener('click', function() {
-        var title = document.getElementById('custTitle').value.trim() || 'Custom Phonics Unit';
-        var soundsRaw = document.getElementById('custSounds').value.trim() || 's, a, t, p';
-        var wordsRaw = document.getElementById('custWords').value.trim() || 's-a-t, t-a-p';
-        var storyRaw = document.getElementById('custStory').value.trim() || 'Pat sat on the mat.';
-
-        var phonemes = soundsRaw.split(',').map(function(s) { return s.trim(); }).filter(Boolean).map(function(g) {
-          return { g: g, hint: 'sound /' + g + '/' };
-        });
-        var words = wordsRaw.split(',').map(function(w) { return w.trim(); }).filter(Boolean).map(function(hyphenated) {
-          var parts = hyphenated.split('-').map(function(p) { return p.trim(); }).filter(Boolean);
-          return { word: parts.join('').replace('_e', 'e'), parts: parts, emoji: '🔤', gloss: {} };
-        });
-        var story = storyRaw.split('\n').map(function(l) { return l.trim(); }).filter(Boolean);
-
-        var customObj = {
-          id: 'custom_unit',
-          shortLabel: 'Custom Unit',
-          title: title,
-          desc: 'Teacher-created custom phonics and decodable reading practice.',
-          phonemes: phonemes,
-          words: words,
-          storyTitle: title + ' — Reading',
-          story: story,
-          question: 'Did you practice sounding out every word?',
-          options: ['Yes, I read all the words!', 'Not yet'],
-          answer: 0
-        };
-
-        state.customUnit = customObj;
-        state.unitIdx = 0;
-        state.wordIdx = 0;
-        renderAll();
-
-        var encoded = btoa(unescape(encodeURIComponent(JSON.stringify(customObj))));
-        var url = new URL(window.location.href);
-        url.searchParams.set('c', encoded);
-        url.searchParams.set('level', state.level);
-        if (state.lang !== 'en') url.searchParams.set('lang', state.lang);
-
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(url.toString()).then(function() {
-            showToast('🔗 Custom unit loaded & Class Link copied to clipboard!');
-          }).catch(function() { fallbackCopy(url.toString()); });
-        } else {
-          fallbackCopy(url.toString());
-        }
-      });
-
-      function openReportModal() {
-        document.getElementById('studentNameInput').value = state.studentName;
-        document.getElementById('modalStarCount').textContent = state.stars;
-        document.getElementById('reportDate').textContent = new Date().toLocaleDateString();
-
-        var units = getActiveUnits();
-        var listEl = document.getElementById('completedList');
-        listEl.innerHTML = '';
-        if (state.completedUnits.length === 0) {
-          var emptyLi = document.createElement('li');
-          emptyLi.className = 'text-slate-400 italic';
-          emptyLi.textContent = 'No units completed yet. Earn stars by reading stories and answering Quick Checks!';
-          listEl.appendChild(emptyLi);
-        } else {
-          state.completedUnits.forEach(function(key) {
-            var baseId = key.replace('_comp', '');
-            var found = units.find(function(u) { return u.id === baseId; });
-            var label = found ? found.title : baseId;
-            var suffix = key.indexOf('_comp') !== -1 ? ' (Comprehension Check)' : ' (Decodable Reading)';
-            var li = document.createElement('li');
-            li.className = 'flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/80';
-            li.textContent = '⭐ ' + label + suffix;
-            listEl.appendChild(li);
-          });
-        }
-
-        document.getElementById('btnClearStep1').classList.remove('hidden');
-        document.getElementById('clearConfirmBox').classList.add('hidden');
-        document.getElementById('clearConfirmBox').classList.remove('flex');
-
-        var modal = document.getElementById('reportModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-
-      document.getElementById('btnReport').addEventListener('click', openReportModal);
-      document.getElementById('btnCloseModal').addEventListener('click', function() {
-        var modal = document.getElementById('reportModal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      });
-      document.getElementById('studentNameInput').addEventListener('input', function(e) {
-        state.studentName = e.target.value;
-        persistState();
-      });
-      document.getElementById('btnPrintReport').addEventListener('click', function() {
-        window.print();
-      });
-      document.getElementById('btnClearStep1').addEventListener('click', function() {
-        document.getElementById('btnClearStep1').classList.add('hidden');
-        document.getElementById('clearConfirmBox').classList.remove('hidden');
-        document.getElementById('clearConfirmBox').classList.add('flex');
-      });
-      document.getElementById('btnClearNo').addEventListener('click', function() {
-        document.getElementById('btnClearStep1').classList.remove('hidden');
-        document.getElementById('clearConfirmBox').classList.add('hidden');
-        document.getElementById('clearConfirmBox').classList.remove('flex');
-      });
-      document.getElementById('btnClearYes').addEventListener('click', function() {
-        state.stars = 0;
-        state.completedUnits = [];
-        state.studentName = '';
-        persistState();
-        openReportModal();
-        renderAll();
-        showToast('🗑️ Student session log cleared for next student.');
-      });
-
-      loadState();
-      renderAll();
-    })();
-  </script>
-</body>
-</html>
+    var DATA = {
+      kids: [
+        { id:'k1', lbl:'Short a', title:'Unit 1: Short /a/ & First Consonants', desc:'Tap any letter to hear its pure phonetic sound.',
+          ph:[{g:'a',h:'apple (/a/)'},{g:'s',h:'sun (/s/)'},{g:'m',h:'map (/m/)'},{g:'t',h:'top (/t/)'}],
+          words:[
+            {w:'cat',p:['c','a','t'],e:'🐱',g:{es:'gato',ar:'قطة',zh:'猫',uk:'кіт',vi:'mèo',prs:'پشک',ps:'پیشو',fr:'chat',pt:'gato',tl:'pusa',ko:'고양이'}},
+            {w:'mat',p:['m','a','t'],e:'🧶',g:{es:'tapete',ar:'سجادة',zh:'垫子',uk:'килимок',vi:'thảm',prs:'فرش',ps:'فرش',fr:'tapis',pt:'tapete',tl:'banig',ko:'매트'}},
+            {w:'sat',p:['s','a','t'],e:'🪑',g:{es:'sentó',ar:'جلس',zh:'坐',uk:'сів',vi:'ngồi',prs:'نشست',ps:'کښېناست',fr:'assis',pt:'sentou',tl:'umupo',ko:'앉았다'}},
+            {w:'map',p:['m','a','p'],e:'🗺️',g:{es:'mapa',ar:'خريطة',zh:'地图',uk:'карта',vi:'bản đồ',prs:'نقشه',ps:'نقشه',fr:'carte',pt:'mapa',tl:'mapa',ko:'지도'}}
+          ],
+          stTitle:'Sam the Cat', st:['Sam is a fat cat.','Sam sat on a red mat.','Pat has a map for Sam.'],
+          q:'Where did Sam sit?', opts:['On a red mat','In a big bus'], ans:0 },
+        { id:'k2', lbl:'Short i', title:'Unit 2: Short /i/ & Stop Sounds', desc:'Blend short /i/ with p, g, s, t, b.',
+          ph:[{g:'i',h:'igloo (/i/)'},{g:'p',h:'pig (/p/)'},{g:'g',h:'goat (/g/)'},{g:'b',h:'ball (/b/)'}],
+          words:[
+            {w:'pig',p:['p','i','g'],e:'🐷',g:{es:'cerdo',ar:'خنزير',zh:'猪',uk:'порося',vi:'lợn',prs:'خوک',ps:'خوګ',fr:'cochon',pt:'porco',tl:'baboy',ko:'돼지'}},
+            {w:'sit',p:['s','i','t'],e:'💺',g:{es:'sentarse',ar:'يجلس',zh:'坐',uk:'сидіти',vi:'ngồi',prs:'نشستن',ps:'کښېناستل',fr:'asseoir',pt:'sentar',tl:'umupo',ko:'앉다'}},
+            {w:'big',p:['b','i','g'],e:'🐘',g:{es:'grande',ar:'كبير',zh:'大',uk:'великий',vi:'to',prs:'بزرگ',ps:'لوی',fr:'grand',pt:'grande',tl:'malaki',ko:'큰'}},
+            {w:'pin',p:['p','i','n'],e:'📌',g:{es:'alfiler',ar:'دبوس',zh:'别针',uk:'шпилька',vi:'ghim',prs:'سنجاق',ps:'ستن',fr:'épingle',pt:'alfinete',tl:'aspile',ko:'핀'}}
+          ],
+          stTitle:'Tim the Big Pig', st:['Tim is a big pink pig.','Tim can sit in the pit.','Tim has a tin pin.'],
+          q:'What animal is Tim?', opts:['A big pink pig','A green frog'], ans:0 },
+        { id:'k3', lbl:'Short o', title:'Unit 3: Short /o/ Word Families', desc:'Hear short /o/ in dog, hot, pot, hop.',
+          ph:[{g:'o',h:'octopus (/o/)'},{g:'d',h:'dog (/d/)'},{g:'h',h:'hat (/h/)'},{g:'n',h:'net (/n/)'}],
+          words:[
+            {w:'dog',p:['d','o','g'],e:'🐶',g:{es:'perro',ar:'كلب',zh:'狗',uk:'собака',vi:'chó',prs:'سگ',ps:'سپی',fr:'chien',pt:'cachorro',tl:'aso',ko:'개'}},
+            {w:'hot',p:['h','o','t'],e:'☀️',g:{es:'caliente',ar:'حار',zh:'热',uk:'гарячий',vi:'nóng',prs:'داغ',ps:'تود',fr:'chaud',pt:'quente',tl:'mainit',ko:'뜨거운'}},
+            {w:'pot',p:['p','o','t'],e:'🍲',g:{es:'olla',ar:'قدر',zh:'锅',uk:'каструля',vi:'nồi',prs:'دیگ',ps:'دیګ',fr:'marmite',pt:'panela',tl:'palayok',ko:'냄비'}},
+            {w:'hop',p:['h','o','p'],e:'🐇',g:{es:'saltar',ar:'يقفز',zh:'跳',uk:'стрибати',vi:'nhảy',prs:'جهیدن',ps:'ټوپ',fr:'sauter',pt:'pular',tl:'lukso',ko:'뛰다'}}
+          ],
+          stTitle:'Bob the Dog', st:['Bob is a brown dog.','Bob can hop on a log.','It is hot in the sun.'],
+          q:'What can Bob do on a log?', opts:['Hop on a log','Swim in a pond'], ans:0 },
+        { id:'k4', lbl:'Short e & u', title:'Unit 4: Short /e/ & Short /u/', desc:'Contrast short /e/ (red, pen) and short /u/ (sun, bus).',
+          ph:[{g:'e',h:'egg (/e/)'},{g:'u',h:'umbrella (/u/)'},{g:'r',h:'run (/r/)'},{g:'l',h:'leg (/l/)'}],
+          words:[
+            {w:'red',p:['r','e','d'],e:'🟥',g:{es:'rojo',ar:'أحمر',zh:'红',uk:'червоний',vi:'đỏ',prs:'سرخ',ps:'سور',fr:'rouge',pt:'vermelho',tl:'pula',ko:'빨간색'}},
+            {w:'pen',p:['p','e','n'],e:'🖊️',g:{es:'pluma',ar:'قلم',zh:'笔',uk:'ручка',vi:'bút',prs:'قلم',ps:'قلم',fr:'stylo',pt:'caneta',tl:'panulat',ko:'펜'}},
+            {w:'sun',p:['s','u','n'],e:'🌞',g:{es:'sol',ar:'شمس',zh:'太阳',uk:'сонце',vi:'mặt trời',prs:'آفتاب',ps:'لمر',fr:'soleil',pt:'sol',tl:'araw',ko:'태양'}},
+            {w:'bus',p:['b','u','s'],e:'🚌',g:{es:'autobús',ar:'حافلة',zh:'公交车',uk:'автобус',vi:'xe buýt',prs:'بس',ps:'بس',fr:'bus',pt:'ônibus',tl:'bus',ko:'버스'}}
+          ],
+          stTitle:'The Red Bus', st:['Ten kids get on the red bus.','The sun is up in the sky.','Ben has a red pen.'],
+          q:'How many kids get on the bus?', opts:['Ten kids','Two kids'], ans:0 },
+        { id:'k5', lbl:'sh & ch', title:'Unit 5: Digraphs sh & ch', desc:'Two letters make one sound: /sh/ and /ch/.',
+          ph:[{g:'sh',h:'ship (/sh/)'},{g:'ch',h:'chin (/ch/)'},{g:'f',h:'fish (/f/)'},{g:'ck',h:'duck (/k/)'}],
+          words:[
+            {w:'ship',p:['sh','i','p'],e:'🚢',g:{es:'barco',ar:'سفينة',zh:'船',uk:'корабель',vi:'tàu',prs:'کشتی',ps:'بیړۍ',fr:'navire',pt:'navio',tl:'barko',ko:'배'}},
+            {w:'fish',p:['f','i','sh'],e:'🐟',g:{es:'pez',ar:'سمكة',zh:'鱼',uk:'риба',vi:'cá',prs:'ماهی',ps:'کب',fr:'poisson',pt:'peixe',tl:'isda',ko:'물고기'}},
+            {w:'chin',p:['ch','i','n'],e:'😊',g:{es:'barbilla',ar:'ذقن',zh:'下巴',uk:'підборіддя',vi:'cằm',prs:'زنخ',ps:'زنه',fr:'menton',pt:'queixo',tl:'baba',ko:'턱'}},
+            {w:'duck',p:['d','u','ck'],e:'🦆',g:{es:'pato',ar:'بطة',zh:'鸭子',uk:'качка',vi:'vịt',prs:'مرغابی',ps:'هیلۍ',fr:'canard',pt:'pato',tl:'bibe',ko:'오리'}}
+          ],
+          stTitle:'A Fish by the Ship', st:['Chad sees a big ship.','A little fish swims past.','A duck sits on a rock.'],
+          q:'What swims past the ship?', opts:['A little fish','A big dog'], ans:0 },
+        { id:'k6', lbl:'th & wh', title:'Unit 6: Digraphs th & wh', desc:'Practice /th/ (thin, path) and /wh/ (when).',
+          ph:[{g:'th',h:'thin (/th/)'},{g:'wh',h:'when (/wh/)'},{g:'w',h:'web (/w/)'},{g:'ng',h:'ring (/ng/)'}],
+          words:[
+            {w:'thin',p:['th','i','n'],e:'📏',g:{es:'delgado',ar:'نحيف',zh:'薄',uk:'тонкий',vi:'mỏng',prs:'باریک',ps:'نری',fr:'mince',pt:'fino',tl:'manipis',ko:'얇은'}},
+            {w:'path',p:['p','a','th'],e:'🛤️',g:{es:'camino',ar:'ممر',zh:'小路',uk:'стежка',vi:'lối đi',prs:'راه',ps:'لاره',fr:'sentier',pt:'caminho',tl:'landas',ko:'길'}},
+            {w:'when',p:['wh','e','n'],e:'⏰',g:{es:'cuándo',ar:'متى',zh:'何时',uk:'коли',vi:'khi nào',prs:'چه وقت',ps:'کله',fr:'quand',pt:'quando',tl:'kailan',ko:'언제'}},
+            {w:'ring',p:['r','i','ng'],e:'💍',g:{es:'anillo',ar:'خاتم',zh:'戒指',uk:'кільце',vi:'nhẫn',prs:'انگشتر',ps:'ګوتمه',fr:'bague',pt:'anel',tl:'singsing',ko:'반지'}}
+          ],
+          stTitle:'On the Park Path', st:['Beth walks on a thin path.','She hears a bell ring.','Thank you
