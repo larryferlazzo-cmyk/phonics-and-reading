@@ -67,15 +67,15 @@
 
       <div class="flex flex-wrap items-center gap-2">
         <div class="inline-flex rounded-2xl bg-slate-200/80 p-1" role="group" aria-label="Age Level">
-          <button id="btnKids" type="button" onclick="setLevel('kids')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-teal-800 shadow-xs">
+          <button id="btnKids" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-teal-800 shadow-xs">
             🧸 Kids (K–4)
           </button>
-          <button id="btnOlder" type="button" onclick="setLevel('older')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900">
+          <button id="btnOlder" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900">
             🎒 Older (5+)
           </button>
         </div>
 
-        <select id="langSelect" onchange="setLang(this.value)" aria-label="Home Language"
+        <select id="langSelect" aria-label="Home Language"
           class="bg-white border border-slate-300 text-slate-800 text-xs sm:text-sm font-semibold rounded-2xl px-3 py-2 pr-7 shadow-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
           <option value="en">🌐 English Only</option>
           <option value="es">🇪🇸 Español (Spanish)</option>
@@ -91,7 +91,7 @@
           <option value="ko">🇰🇷 한국어 (Korean)</option>
         </select>
 
-        <button type="button" onclick="openReportModal()" class="inline-flex items-center gap-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold transition shadow-xs">
+        <button id="btnReport" type="button" class="inline-flex items-center gap-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold transition shadow-xs">
           <span>⭐ <span id="starCount">0</span></span>
           <span class="hidden sm:inline">• 🖨️ Report</span>
         </button>
@@ -144,10 +144,10 @@
           </h3>
         </div>
         <div class="no-print flex items-center gap-2">
-          <button type="button" onclick="soundOutActiveWord()" class="tap-target px-4 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
+          <button id="btnSoundOut" type="button" class="tap-target px-4 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
             🐢 Sound Out Slowly
           </button>
-          <button type="button" onclick="blendActiveWord()" class="tap-target px-4 py-2 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
+          <button id="btnBlendWord" type="button" class="tap-target px-4 py-2 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
             🐇 Say Whole Word
           </button>
         </div>
@@ -174,10 +174,10 @@
         </div>
 
         <div class="no-print flex flex-wrap items-center gap-2">
-          <button type="button" onclick="readStory(0.75)" class="tap-target px-3.5 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition">
+          <button id="btnReadSlow" type="button" class="tap-target px-3.5 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition">
             🐢 Read Slow (0.75x)
           </button>
-          <button type="button" onclick="readStory(1.0)" class="tap-target px-3.5 py-2 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold transition">
+          <button id="btnReadNormal" type="button" class="tap-target px-3.5 py-2 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold transition">
             🐇 Read Normal (1.0x)
           </button>
         </div>
@@ -190,10 +190,10 @@
           <h4 class="text-sm font-extrabold text-teal-950 mb-1">🎙️ Read Aloud Practice</h4>
           <p class="text-xs text-teal-800 mb-3">Read the story aloud into your microphone or practice with a partner, then mark complete to earn a star.</p>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="micBtn" onclick="toggleMicRead()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">
+            <button id="micBtn" type="button" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">
               🎙️ Start Mic Check
             </button>
-            <button type="button" onclick="completeUnitStory()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">
+            <button id="btnCompleteStory" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">
               ⭐ I Read This Story!
             </button>
           </div>
@@ -237,7 +237,7 @@
           <textarea id="custStory" rows="3" placeholder="The sun is up.&#10;A fish is in the ship." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></textarea>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="applyAndCopyCustom()" class="px-4 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
+          <button id="btnApplyCustom" type="button" class="px-4 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
             🔗 Load &amp; Copy Class Link
           </button>
         </div>
@@ -248,4 +248,153 @@
 
   <!-- Printable PDF Report Modal -->
   <div id="reportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 print-card space
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 print-card space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-extrabold text-slate-900">🖨️ Phonics &amp; Reading Report</h3>
+        <button id="btnCloseModal" type="button" class="no-print text-slate-400 hover:text-slate-700 text-xl font-bold px-2">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">Student Name</label>
+        <input id="studentNameInput" type="text" placeholder="Enter student name..."
+          class="w-full border border-slate-300 rounded-2xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500" />
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <div class="text-xs font-bold text-amber-800 uppercase">Total Stars Earned</div>
+          <div class="text-2xl font-black text-amber-950">⭐ <span id="modalStarCount">0</span></div>
+        </div>
+        <div class="text-right text-xs text-amber-900 font-semibold" id="reportDate"></div>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Completed Phonics Units</h4>
+        <ul id="completedList" class="space-y-1.5 text-sm text-slate-700 max-h-44 overflow-y-auto"></ul>
+      </div>
+
+      <div class="no-print flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200">
+        <button id="btnPrintReport" type="button" class="px-5 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-xs transition">
+          🖨️ Print / Save PDF
+        </button>
+
+        <div id="clearLogGroup" class="flex items-center gap-2">
+          <button id="btnClearStep1" type="button" class="px-3.5 py-2 rounded-2xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 text-xs font-bold transition">
+            🗑️ Clear Student Session Log
+          </button>
+          <div id="clearConfirmBox" class="hidden items-center gap-1.5">
+            <button id="btnClearYes" type="button" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">Yes, Reset</button>
+            <button id="btnClearNo" type="button" class="px-3 py-1.5 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      var audioCtx = null;
+      function getAudioCtx() {
+        if (!audioCtx) {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      }
+
+      function playFricativeNoise(type) {
+        var ctx = getAudioCtx();
+        if (!ctx) return false;
+        var now = ctx.currentTime;
+        var duration = type === 'h' ? 0.16 : 0.34;
+        var bufferSize = Math.floor(ctx.sampleRate * duration);
+        var buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        var data = buffer.getChannelData(0);
+        for (var i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        var noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+        var filter = ctx.createBiquadFilter();
+        var gain = ctx.createGain();
+
+        if (type === 's') {
+          filter.type = 'highpass';
+          filter.frequency.setValueAtTime(4800, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.22, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        } else if (type === 'sh') {
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(2400, now);
+          filter.Q.setValueAtTime(2.2, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.28, now + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        } else if (type === 'f' || type === 'th') {
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(type === 'f' ? 3200 : 1900, now);
+          filter.Q.setValueAtTime(1.1, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.16, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        } else {
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1100, now);
+          filter.Q.setValueAtTime(0.9, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.18, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        }
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start(now);
+        noise.stop(now + duration);
+        return true;
+      }
+
+      function playVowelFormants(f1, f2, duration) {
+        duration = duration || 0.28;
+        var ctx = getAudioCtx();
+        if (!ctx) return;
+        var now = ctx.currentTime;
+        [f1, f2].forEach(function(freq, idx) {
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = idx === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(idx === 0 ? 0.09 : 0.045, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        });
+      }
+
+      var PHONEME_MAP = {
+        'a':   { say: 'aah', formants: [750, 1720], rate: 0.9 },
+        'e':   { say: 'eh',  formants: [530, 1840], rate: 0.95 },
+        'i':   { say: 'ih',  formants: [400, 1990], rate: 0.95 },
+        'o':   { say: 'aw',  formants: [730, 1090], rate: 0.9 },
+        'u':   { say: 'uh',  formants: [640, 1190], rate: 0.95 },
+        'a_e': { say: 'ay', rate: 0.9 },
+        'ai':  { say: 'ay', rate: 0.9 },
+        'ay':  { say: 'ay', rate: 0.9 },
+        'ee':  { say: 'ee', rate: 0.9 },
+        'ea':  { say: 'ee', rate: 0.9 },
+        'i_e': { say: 'eye', rate: 0.9 },
+        'igh': { say: 'eye', rate: 0.9 },
+        'o_e': { say: 'oh', rate: 0.9 },
+        'oa':  { say: 'oh', rate: 0.9 },
+        'u_e': { say: 'oo', rate: 0.9 },
+        'oo':  { say: 'oo', rate: 0.9 },
+        'ar':  { say: 'are', rate: 0.9 },
+        'or':  { say: 'or', rate: 0.9 },
+        'er':  {
