@@ -155,8 +155,9 @@
   </div>
 
   <script>
+    // Updated short /a/ ('ah' with 1.18 pitch) and short /i/ ('i-') for clean phonetic output
     var SOUNDS = {
-      a:'aah', e:'eh', i:'ih', o:'aw', u:'uh',
+      a:'ah', e:'eh', i:'i-', o:'aw', u:'uh',
       a_e:'ay', ai:'ay', ay:'ay', ee:'ee', ea:'ee', i_e:'eye', o_e:'oh', oa:'oh', u_e:'oo',
       ar:'are', or:'or', er:'er',
       b:'buh', c:'kuh', k:'kuh', ck:'kuh', d:'duh', f:'fuh', g:'guh', h:'huh', j:'juh',
@@ -176,7 +177,7 @@
       window.speechSynthesis.onvoiceschanged = pickVoice;
     }
 
-    function speakNow(txt, rate) {
+    function speakNow(txt, rate, pitch) {
       if (!('speechSynthesis' in window)) {
         toast('Speech audio is not supported in this browser.');
         return;
@@ -188,12 +189,15 @@
       u.lang = 'en-US';
       u.volume = 1;
       u.rate = rate || 1.0;
+      u.pitch = pitch || 1.0;
       window.speechSynthesis.speak(u);
     }
 
     function saySound(g, el) {
       if (el) { el.classList.add('speaking'); setTimeout(function(){ el.classList.remove('speaking'); }, 400); }
-      speakNow(SOUNDS[String(g).toLowerCase()] || g, 1.08);
+      var key = String(g).toLowerCase();
+      var pitch = (key === 'a') ? 1.18 : 1.0;
+      speakNow(SOUNDS[key] || g, 1.08, pitch);
     }
 
     var DATA = {
