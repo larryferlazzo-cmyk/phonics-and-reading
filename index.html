@@ -56,9 +56,9 @@
     <section class="no-print bg-white rounded-3xl p-4 sm:p-5 border border-slate-200">
       <div class="flex items-center justify-between mb-3">
         <span id="uiChooseUnit" class="text-xs font-extrabold uppercase tracking-wider text-teal-700">Choose a Phonics &amp; Reading Unit</span>
-        <span id="unitBadge" class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">Unit 1 of 7</span>
+        <span id="unitBadge" class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">Unit 1 of 10</span>
       </div>
-      <div id="unitTabs" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
+      <div id="unitTabs" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
     </section>
 
     <section class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200">
@@ -174,11 +174,11 @@
     // Updated short /a/ (16-harmonic /ae/ formant synthesis), short /i/ ('i-'), and hard /g/ ('go' at 1.25 rate)
     var SOUNDS = {
       a:'apple', e:'eh', i:'i-', o:'aw', u:'uh',
-      a_e:'ay', ai:'ay', ay:'ay', ee:'ee', ea:'ee', i_e:'eye', o_e:'oh', oa:'oh', u_e:'oo',
+      a_e:'ay', ai:'ay', ay:'ay', ee:'ee', ea:'ee', i_e:'eye', igh:'eye', o_e:'oh', oa:'oh', u_e:'oo', ue:'oo',
       ar:'are', or:'or', er:'er',
       b:'buh', c:'kuh', k:'kuh', ck:'kuh', d:'duh', f:'fuh', g:'go', h:'huh', j:'juh',
       l:'luh', m:'muh', n:'nuh', p:'puh', r:'ruh', s:'suh', t:'tuh', v:'vuh', w:'wuh', y:'yuh', z:'zuh',
-      sh:'shuh', ch:'chuh', th:'thuh', wh:'wuh', ng:'ung', st:'stuh', bl:'bluh', tr:'truh', gr:'gruh'
+      sh:'shuh', ch:'chuh', th:'thuh', wh:'wuh', ng:'ung', st:'stuh', bl:'bluh', fl:'fluh', tr:'truh', gr:'gruh'
     };
 
     var enVoice = null;
@@ -342,16 +342,46 @@
           ],
           stTitle:'On the Park Path', st:['Beth walks on a thin path.','She hears a bell ring.','Thank you for walking with me!'],
           q:'What does Beth hear?', opts:['A bell ring','A train horn'], ans:0 },
-        { id:'k7', lbl:'Magic e', title:'Unit 7: Silent Magic e', desc:'Silent e makes the first vowel say its long sound.',
-          ph:[{g:'a_e',h:'cake (/ay/)'},{g:'i_e',h:'bike (/eye/)'},{g:'o_e',h:'home (/oh/)'},{g:'k',h:'kite (/k/)'}],
+        { id:'k7', lbl:'Long a & i', title:'Unit 7: Long /a/ & Long /i/ (Magic e)', desc:'Silent e makes a and i say their long sounds (/ay/ and /eye/).',
+          ph:[{g:'a_e',h:'cake (/ay/)'},{g:'i_e',h:'bike (/eye/)'},{g:'ai',h:'rain (/ay/)'},{g:'k',h:'kite (/k/)'}],
           words:[
             {w:'cake',p:['c','a_e','k'],e:'🎂',g:{es:'pastel',ar:'كعكة',zh:'蛋糕',uk:'торт',vi:'bánh',prs:'کیک',ps:'کیک',fr:'gâteau',pt:'bolo',tl:'keyk',ko:'케이크'}},
             {w:'bike',p:['b','i_e','k'],e:'🚲',g:{es:'bicicleta',ar:'دراجة',zh:'自行车',uk:'велосипед',vi:'xe đạp',prs:'بایسکل',ps:'بایسکل',fr:'vélo',pt:'bicicleta',tl:'bisikleta',ko:'자전거'}},
-            {w:'home',p:['h','o_e','m'],e:'🏠',g:{es:'casa',ar:'منزل',zh:'家',uk:'дім',vi:'nhà',prs:'خانه',ps:'کور',fr:'maison',pt:'casa',tl:'bahay',ko:'집'}},
+            {w:'rain',p:['r','ai','n'],e:'🌧️',g:{es:'lluvia',ar:'مطر',zh:'雨',uk:'дощ',vi:'mưa',prs:'باران',ps:'باران',fr:'pluie',pt:'chuva',tl:'ulan',ko:'비'}},
             {w:'kite',p:['k','i_e','t'],e:'🪁',g:{es:'cometa',ar:'طائرة ورقية',zh:'风筝',uk:'змій',vi:'diều',prs:'کاغذپران',ps:'کاغذپران',fr:'cerf-volant',pt:'pipa',tl:'saranggola',ko:'연'}}
           ],
           stTitle:'Ride Home for Cake', st:['Jake rides his red bike home.','He has a blue kite.','Mom made a sweet cake.'],
-          q:'How does Jake get home?', opts:['He rides his red bike','He takes a boat'], ans:0 }
+          q:'How does Jake get home?', opts:['He rides his red bike','He takes a boat'], ans:0 },
+        { id:'k8', lbl:'Long e', title:'Unit 8: Long /e/ (ee & ea)', desc:'Two vowels together make a bright long /ee/ sound.',
+          ph:[{g:'ee',h:'bee (/ee/)'},{g:'ea',h:'leaf (/ee/)'},{g:'tr',h:'tree (/tr/)'},{g:'b',h:'bee (/b/)'}],
+          words:[
+            {w:'bee',p:['b','ee'],e:'🐝',g:{es:'abeja',ar:'نحلة',zh:'蜜蜂',uk:'бджола',vi:'ong',prs:'زنبور',ps:'مچۍ',fr:'abeille',pt:'abelha',tl:'bubuyog',ko:'꿀벌'}},
+            {w:'tree',p:['tr','ee'],e:'🌳',g:{es:'árbol',ar:'شجرة',zh:'树',uk:'дерево',vi:'cây',prs:'درخت',ps:'ونه',fr:'arbre',pt:'árvore',tl:'puno',ko:'나무'}},
+            {w:'leaf',p:['l','ea','f'],e:'🍃',g:{es:'hoja',ar:'ورقة شجر',zh:'树叶',uk:'листок',vi:'lá',prs:'برگ',ps:'پاڼه',fr:'feuille',pt:'folha',tl:'dahon',ko:'나뭇잎'}},
+            {w:'read',p:['r','ea','d'],e:'📖',g:{es:'leer',ar:'يقرأ',zh:'读',uk:'читати',vi:'đọc',prs:'خواندن',ps:'لوستل',fr:'lire',pt:'ler',tl:'magbasa',ko:'읽다'}}
+          ],
+          stTitle:'A Bee in the Tree', st:['A little bee sits in a green tree.','It lands on a big leaf.','We read a book under the tree!'],
+          q:'Where does the little bee sit?', opts:['In a green tree','In a red car'], ans:0 },
+        { id:'k9', lbl:'Long o', title:'Unit 9: Long /o/ (oa & o_e)', desc:'Hear the long /oh/ sound in boat, goat, and home.',
+          ph:[{g:'oa',h:'boat (/oh/)'},{g:'o_e',h:'home (/oh/)'},{g:'g',h:'goat (/g/)'},{g:'b',h:'boat (/b/)'}],
+          words:[
+            {w:'boat',p:['b','oa','t'],e:'⛵',g:{es:'bote',ar:'قارب',zh:'小船',uk:'човен',vi:'thuyền',prs:'قایق',ps:'کښتۍ',fr:'bateau',pt:'barco',tl:'bangka',ko:'보트'}},
+            {w:'goat',p:['g','oa','t'],e:'🐐',g:{es:'cabra',ar:'ماعز',zh:'山羊',uk:'коза',vi:'dê',prs:'بز',ps:'وزه',fr:'chèvre',pt:'cabra',tl:'kambing',ko:'염소'}},
+            {w:'home',p:['h','o_e','m'],e:'🏠',g:{es:'casa',ar:'منزل',zh:'家',uk:'дім',vi:'nhà',prs:'خانه',ps:'کور',fr:'maison',pt:'casa',tl:'bahay',ko:'집'}},
+            {w:'rose',p:['r','o_e','s'],e:'🌹',g:{es:'rosa',ar:'وردة',zh:'玫瑰',uk:'троянда',vi:'hoa hồng',prs:'گل سرخ',ps:'ګلاب',fr:'rose',pt:'rosa',tl:'rosas',ko:'장미'}}
+          ],
+          stTitle:'Goat in a Boat', st:['A little goat floats in a blue boat.','He waves at a red rose on the shore.','Then the goat rows safely home!'],
+          q:'What does the goat float in?', opts:['A blue boat','A big shoe'], ans:0 },
+        { id:'k10', lbl:'Long u', title:'Unit 10: Long /u/ (u_e & ue)', desc:'Master long /u/ in cute, flute, blue, and glue.',
+          ph:[{g:'u_e',h:'flute (/oo/)'},{g:'ue',h:'blue (/oo/)'},{g:'fl',h:'flute (/fl/)'},{g:'bl',h:'blue (/bl/)'}],
+          words:[
+            {w:'cute',p:['c','u_e','t'],e:'🐰',g:{es:'lindo',ar:'لطيف',zh:'可爱',uk:'милий',vi:'dễ thương',prs:'مقبول',ps:'ښکلی',fr:'mignon',pt:'fofo',tl:'kyut',ko:'귀여운'}},
+            {w:'flute',p:['fl','u_e','t'],e:'🎶',g:{es:'flauta',ar:'ناي',zh:'长笛',uk:'флейта',vi:'sáo',prs:'توله',ps:'شپېلۍ',fr:'flûte',pt:'flauta',tl:'plawta',ko:'플루트'}},
+            {w:'blue',p:['bl','ue'],e:'🔵',g:{es:'azul',ar:'أزرق',zh:'蓝色',uk:'синій',vi:'xanh dương',prs:'آبی',ps:'آبي',fr:'bleu',pt:'azul',tl:'asul',ko:'파란색'}},
+            {w:'true',p:['tr','ue'],e:'✅',g:{es:'verdad',ar:'حقيقي',zh:'真的',uk:'правда',vi:'đúng',prs:'راست',ps:'رښتیا',fr:'vrai',pt:'verdadeiro',tl:'totoo',ko:'참된'}}
+          ],
+          stTitle:'The Cute Blue Tune', st:['Luke plays a happy tune on his flute.','A cute blue bird sings along.','Reading is fun and that is true!'],
+          q:'What does Luke play?', opts:['A happy tune on his flute','A big drum'], ans:0 }
       ],
       older: [
         { id:'o1', lbl:'Short Vowels', title:'Unit 1: Core Short Vowels', desc:'Master short vowels (/a/, /i/, /o/) in everyday words.',
@@ -384,17 +414,17 @@
           ],
           stTitle:'Two Blocks to the Station', st:['Walk two blocks past the green park.','Stop and grab a transit map.','Your trip takes ten minutes.'],
           q:'How long does the trip take?', opts:['Ten minutes','Two hours'], ans:0 },
-        { id:'o4', lbl:'Silent e', title:'Unit 4: VCe Long Vowels', desc:'Silent final e makes the vowel long.',
-          ph:[{g:'a_e',h:'date (/ay/)'},{g:'i_e',h:'time (/eye/)'},{g:'o_e',h:'note (/oh/)'},{g:'u_e',h:'rule (/oo/)'}],
+        { id:'o4', lbl:'Long a & i', title:'Unit 4: Long /a/ & Long /i/ (VCe)', desc:'Silent final e makes a and i long (/ay/ and /eye/).',
+          ph:[{g:'a_e',h:'date (/ay/)'},{g:'i_e',h:'time (/eye/)'},{g:'ai',h:'train (/ay/)'},{g:'ay',h:'pay (/ay/)'}],
           words:[
             {w:'date',p:['d','a_e','t'],e:'📅',g:{es:'fecha',ar:'تاريخ',zh:'日期',uk:'дата',vi:'ngày',prs:'تاریخ',ps:'نېټه',fr:'date',pt:'data',tl:'petsa',ko:'날짜'}},
             {w:'time',p:['t','i_e','m'],e:'⌚',g:{es:'hora',ar:'وقت',zh:'时间',uk:'час',vi:'thời gian',prs:'وقت',ps:'وخت',fr:'heure',pt:'hora',tl:'oras',ko:'시간'}},
-            {w:'note',p:['n','o_e','t'],e:'🗒️',g:{es:'nota',ar:'ملاحظة',zh:'便条',uk:'записка',vi:'ghi chú',prs:'یادداشت',ps:'یادښت',fr:'note',pt:'nota',tl:'tala',ko:'메모'}},
-            {w:'rule',p:['r','u_e','l'],e:'⚖️',g:{es:'regla',ar:'قاعدة',zh:'规则',uk:'правило',vi:'quy tắc',prs:'قانون',ps:'قانون',fr:'règle',pt:'regra',tl:'patakaran',ko:'규칙'}}
+            {w:'train',p:['tr','ai','n'],e:'🚆',g:{es:'tren',ar:'قطار',zh:'火车',uk:'поїзд',vi:'tàu hỏa',prs:'قطار',ps:'اورګاډی',fr:'train',pt:'trem',tl:'tren',ko:'기차'}},
+            {w:'pay',p:['p','ay'],e:'💳',g:{es:'pagar',ar:'يدفع',zh:'支付',uk:'платити',vi:'trả tiền',prs:'پرداختن',ps:'تادیه',fr:'payer',pt:'pagar',tl:'magbayad',ko:'지불'}}
           ],
-          stTitle:'Note on the Desk', st:['Maya writes the date and time on a note.','She follows every safety rule.','Her team finishes on time.'],
-          q:'What does Maya write on the note?', opts:['The date and time','A grocery list'], ans:0 },
-        { id:'o5', lbl:'ee & ea', title:'Unit 5: Long /e/ Teams (ee & ea)', desc:'Two vowels together make a long /ee/ sound.',
+          stTitle:'Morning Train Schedule', st:['Maya checks the date and time on her pass.','She pays her fare before the train arrives.','Her team finishes on time.'],
+          q:'What does Maya check on her pass?', opts:['The date and time','A grocery list'], ans:0 },
+        { id:'o5', lbl:'Long e', title:'Unit 5: Long /e/ Teams (ee & ea)', desc:'Two vowels together make a long /ee/ sound.',
           ph:[{g:'ee',h:'week (/ee/)'},{g:'ea',h:'team (/ee/)'},{g:'m',h:'meet (/m/)'},{g:'t',h:'seat (/t/)'}],
           words:[
             {w:'week',p:['w','ee','k'],e:'🗓️',g:{es:'semana',ar:'أسبوع',zh:'周',uk:'тиждень',vi:'tuần',prs:'هفته',ps:'اونۍ',fr:'semaine',pt:'semana',tl:'linggo',ko:'주'}},
@@ -404,17 +434,27 @@
           ],
           stTitle:'Weekly Study Team', st:['Each week our study team meets after class.','We read articles and share notes.','Everyone learns together.'],
           q:'When does the study team meet?', opts:['Each week after class','Once a year'], ans:0 },
-        { id:'o6', lbl:'ai & oa', title:'Unit 6: Vowel Teams (ai, ay, oa)', desc:'Decode high-frequency vowel teams.',
-          ph:[{g:'ai',h:'train (/ay/)'},{g:'ay',h:'day (/ay/)'},{g:'oa',h:'road (/oh/)'},{g:'g',h:'goal (/g/)'}],
+        { id:'o6', lbl:'Long o', title:'Unit 6: Long /o/ (oa & o_e)', desc:'Decode everyday long /oh/ words with oa and o_e.',
+          ph:[{g:'oa',h:'road (/oh/)'},{g:'o_e',h:'note (/oh/)'},{g:'g',h:'goal (/g/)'},{g:'r',h:'road (/r/)'}],
           words:[
-            {w:'train',p:['tr','ai','n'],e:'🚆',g:{es:'tren',ar:'قطار',zh:'火车',uk:'поїзд',vi:'tàu hỏa',prs:'قطار',ps:'اورګاډی',fr:'train',pt:'trem',tl:'tren',ko:'기차'}},
-            {w:'pay',p:['p','ay'],e:'💳',g:{es:'pagar',ar:'يدفع',zh:'支付',uk:'платити',vi:'trả tiền',prs:'پرداختن',ps:'تادیه',fr:'payer',pt:'pagar',tl:'magbayad',ko:'지불'}},
             {w:'road',p:['r','oa','d'],e:'🛣️',g:{es:'carretera',ar:'طريق',zh:'路',uk:'дорога',vi:'đường',prs:'سرک',ps:'سړک',fr:'route',pt:'estrada',tl:'kalsada',ko:'도로'}},
-            {w:'goal',p:['g','oa','l'],e:'🎯',g:{es:'meta',ar:'هدف',zh:'目标',uk:'мета',vi:'mục tiêu',prs:'هدف',ps:'موخه',fr:'objectif',pt:'meta',tl:'layunin',ko:'목표'}}
+            {w:'goal',p:['g','oa','l'],e:'🎯',g:{es:'meta',ar:'هدف',zh:'目标',uk:'мета',vi:'mục tiêu',prs:'هدف',ps:'موخه',fr:'objectif',pt:'meta',tl:'layunin',ko:'목표'}},
+            {w:'note',p:['n','o_e','t'],e:'🗒️',g:{es:'nota',ar:'ملاحظة',zh:'便条',uk:'записка',vi:'ghi chú',prs:'یادداشت',ps:'یادښت',fr:'note',pt:'nota',tl:'tala',ko:'메모'}},
+            {w:'home',p:['h','o_e','m'],e:'🏠',g:{es:'casa',ar:'منزل',zh:'家',uk:'дім',vi:'nhà',prs:'خانه',ps:'کور',fr:'maison',pt:'casa',tl:'bahay',ko:'집'}}
           ],
-          stTitle:'Commute by Train', st:['David takes the morning train.','He can pay his fare with one tap.','His goal is to arrive early.'],
-          q:'How does David pay?', opts:['With one tap','With gold coins'], ans:0 },
-        { id:'o7', lbl:'R-Controlled', title:'Unit 7: R-Controlled (ar, or, er)', desc:'When r follows a vowel, it shapes the sound.',
+          stTitle:'The Road Home', st:['David leaves a quick note on his desk.','He takes the main road home after work.','His goal is to rest and study.'],
+          q:'Which road does David take home?', opts:['The main road','A dirt trail'], ans:0 },
+        { id:'o7', lbl:'Long u', title:'Unit 7: Long /u/ (u_e & ue)', desc:'Master long /u/ in rule, due, blue, and true.',
+          ph:[{g:'u_e',h:'rule (/oo/)'},{g:'ue',h:'due (/oo/)'},{g:'r',h:'rule (/r/)'},{g:'tr',h:'true (/tr/)'}],
+          words:[
+            {w:'rule',p:['r','u_e','l'],e:'⚖️',g:{es:'regla',ar:'قاعدة',zh:'规则',uk:'правило',vi:'quy tắc',prs:'قانون',ps:'قانون',fr:'règle',pt:'regra',tl:'patakaran',ko:'규칙'}},
+            {w:'June',p:['J','u_e','n'],e:'☀️',g:{es:'junio',ar:'يونيو',zh:'六月',uk:'червень',vi:'tháng sáu',prs:'جون',ps:'جون',fr:'juin',pt:'junho',tl:'Hunyo',ko:'6월'}},
+            {w:'due',p:['d','ue'],e:'📆',g:{es:'vencimiento',ar:'مستحق',zh:'到期',uk:'термін',vi:'đến hạn',prs:'موعد',ps:'نېټه',fr:'dû',pt:'devido',tl:'takda',ko:'기한'}},
+            {w:'true',p:['tr','ue'],e:'✅',g:{es:'verdad',ar:'حقيقي',zh:'真的',uk:'правда',vi:'đúng',prs:'راست',ps:'رښتیا',fr:'vrai',pt:'verdadeiro',tl:'totoo',ko:'참된'}}
+          ],
+          stTitle:'June Class Project', st:['Our final report is due in June.','Every student follows the class rule.','Good preparation makes success true!'],
+          q:'When is the final report due?', opts:['In June','In December'], ans:0 },
+        { id:'o8', lbl:'R-Controlled', title:'Unit 8: R-Controlled (ar, or, er)', desc:'When r follows a vowel, it shapes the sound.',
           ph:[{g:'ar',h:'start (/ar/)'},{g:'or',h:'form (/or/)'},{g:'er',h:'term (/er/)'},{g:'p',h:'part (/p/)'}],
           words:[
             {w:'start',p:['st','ar','t'],e:'▶️',g:{es:'empezar',ar:'يبدأ',zh:'开始',uk:'починати',vi:'bắt đầu',prs:'شروع',ps:'پیل',fr:'commencer',pt:'começar',tl:'simula',ko:'시작'}},
@@ -423,7 +463,27 @@
             {w:'card',p:['c','ar','d'],e:'🪪',g:{es:'tarjeta',ar:'بطاقة',zh:'卡片',uk:'картка',vi:'thẻ',prs:'کارت',ps:'کارت',fr:'carte',pt:'cartão',tl:'kard',ko:'카드'}}
           ],
           stTitle:'Starting a New Term', st:['Before the term starts, fill out the form.','Show your ID card at the desk.','You are ready for class.'],
-          q:'What should you show at the desk?', opts:['Your ID card','A library book'], ans:0 }
+          q:'What should you show at the desk?', opts:['Your ID card','A library book'], ans:0 },
+        { id:'o9', lbl:'Vowel Review', title:'Unit 9: Mixed Long & Short Review', desc:'Contrast short and long vowels side by side.',
+          ph:[{g:'a',h:'plan (/a/)'},{g:'a_e',h:'date (/ay/)'},{g:'o',h:'job (/o/)'},{g:'o_e',h:'home (/oh/)'}],
+          words:[
+            {w:'plan',p:['p','l','a','n'],e:'📋',g:{es:'plan',ar:'خطة',zh:'计划',uk:'план',vi:'kế hoạch',prs:'پلان',ps:'پلان',fr:'plan',pt:'plano',tl:'plano',ko:'계획'}},
+            {w:'date',p:['d','a_e','t'],e:'📅',g:{es:'fecha',ar:'تاريخ',zh:'日期',uk:'дата',vi:'ngày',prs:'تاریخ',ps:'نېټه',fr:'date',pt:'data',tl:'petsa',ko:'날짜'}},
+            {w:'job',p:['j','o','b'],e:'💼',g:{es:'trabajo',ar:'وظيفة',zh:'工作',uk:'робота',vi:'công việc',prs:'وظیفه',ps:'دنده',fr:'emploi',pt:'emprego',tl:'trabaho',ko:'직업'}},
+            {w:'home',p:['h','o_e','m'],e:'🏠',g:{es:'casa',ar:'منزل',zh:'家',uk:'дім',vi:'nhà',prs:'خانه',ps:'کور',fr:'maison',pt:'casa',tl:'bahay',ko:'집'}}
+          ],
+          stTitle:'Balancing Work and Home', st:['A good plan helps at every job.','Write each key date on your calendar.','Enjoy quiet study time at home.'],
+          q:'Where should you write each key date?', opts:['On your calendar','On your shoe'], ans:0 },
+        { id:'o10', lbl:'Fluency Lab', title:'Unit 10: Everyday Fluency Passage', desc:'Put all short vowels, digraphs, blends, and long vowels together.',
+          ph:[{g:'ee',h:'meet (/ee/)'},{g:'ai',h:'train (/ay/)'},{g:'oa',h:'goal (/oh/)'},{g:'u_e',h:'rule (/oo/)'}],
+          words:[
+            {w:'meet',p:['m','ee','t'],e:'🤝',g:{es:'reunirse',ar:'يجتمع',zh:'见面',uk:'зустрічатися',vi:'gặp',prs:'ملاقات',ps:'لیدل',fr:'rencontrer',pt:'encontrar',tl:'magkita',ko:'만나다'}},
+            {w:'train',p:['tr','ai','n'],e:'🚆',g:{es:'tren',ar:'قطار',zh:'火车',uk:'поїзд',vi:'tàu hỏa',prs:'قطار',ps:'اورګاډی',fr:'train',pt:'trem',tl:'tren',ko:'기차'}},
+            {w:'goal',p:['g','oa','l'],e:'🎯',g:{es:'meta',ar:'هدف',zh:'目标',uk:'мета',vi:'mục tiêu',prs:'هدف',ps:'موخه',fr:'objectif',pt:'meta',tl:'layunin',ko:'목표'}},
+            {w:'team',p:['t','ea','m'],e:'👥',g:{es:'equipo',ar:'فريق',zh:'团队',uk:'команда',vi:'đội',prs:'تیم',ps:'ټیم',fr:'équipe',pt:'equipe',tl:'koponan',ko:'팀'}}
+          ],
+          stTitle:'Reaching Our Reading Goal', st:['Our class team meets each week to read.','We ride the train and practice new words.','Reading English well is our shared goal!'],
+          q:'What is the class team\'s shared goal?', opts:['Reading English well','Running a marathon'], ans:0 }
       ]
     };
 
