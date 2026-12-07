@@ -89,10 +89,38 @@
       <div id="wordBankGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
     </section>
 
+    <section class="no-print bg-white rounded-3xl p-5 sm:p-7 border border-slate-200">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <span class="inline-block text-xs font-extrabold uppercase text-pink-700 bg-pink-50 px-3 py-1 rounded-full mb-1">Step 3 • Interactive Phonics Practice</span>
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Phonics &amp; Word Match Games</h3>
+        </div>
+        <div class="inline-flex rounded-2xl bg-slate-100 p-1">
+          <button id="tabGameSound" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-pink-600 text-white">🕵️‍♀️ Sound Detective</button>
+          <button id="tabGameMatch" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700">🎯 Picture Match</button>
+        </div>
+      </div>
+
+      <div id="gameSoundBox" class="bg-pink-50/60 border-2 border-pink-200 rounded-3xl p-5 text-center space-y-4">
+        <p class="text-sm sm:text-base font-bold text-pink-950">Tap the speaker to hear a target sound, then select the matching letter pattern!</p>
+        <button id="btnPlayMysterySound" type="button" class="px-6 py-3 rounded-2xl bg-pink-600 hover:bg-pink-700 text-white text-sm sm:text-base font-extrabold shadow-sm transition">🔊 Hear Target Sound</button>
+        <div id="soundGameChoices" class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-xl mx-auto"></div>
+      </div>
+
+      <div id="gameMatchBox" class="hidden bg-amber-50/60 border-2 border-amber-200 rounded-3xl p-5 text-center space-y-4">
+        <p class="text-sm sm:text-base font-bold text-amber-950">Which word matches this picture?</p>
+        <div class="flex items-center justify-center gap-3">
+          <span id="matchGameEmoji" class="text-6xl">🐱</span>
+          <button id="btnMatchHint" type="button" class="px-3.5 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 text-xs font-extrabold">🔊 Audio Hint</button>
+        </div>
+        <div id="matchGameChoices" class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-xl mx-auto"></div>
+      </div>
+    </section>
+
     <section class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <span class="inline-block text-xs font-extrabold uppercase text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full mb-1">Step 3 • Decodable Stories (3 per Unit)</span>
+          <span class="inline-block text-xs font-extrabold uppercase text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full mb-1">Step 4 • Decodable Stories (3 per Unit)</span>
           <h3 id="storyTitle" class="text-lg sm:text-xl font-extrabold text-slate-900">1. Sam the Cat</h3>
         </div>
         <div class="no-print flex gap-2">
@@ -517,328 +545,16 @@
             {w:'true',p:['tr','ue'],e:'✅',g:{es:'verdad',ar:'حقيقي',zh:'真的',uk:'правда',vi:'đúng',prs:'راست',ps:'رښتیا',fr:'vrai',pt:'verdadeiro',tl:'totoo',ko:'참된'}}
           ],
           stories:[
-            { id:'o7_1', title:'1. June Class Project', lines:['Our final report is due in June.','Every student follows the class rule.','Good preparation makes success true!'], q:'When is the final report due?', opts:['In June','In December'], ans:0 },
-            { id:'o7_2', title:'2. Music Room Tune', lines:['Luke practices a smooth tune on his flute.','His music teacher gives helpful clues.','Soon the whole group plays in tune!'], q:'What instrument does Luke play?', opts:['His flute','A cello'], ans:0 },
-            { id:'o7_3', title:'3. Blue Sky Commute', lines:['June brings clear blue skies and warm sun.','Students use bike routes across campus.','Fresh air makes the commute great!'], q:'What does June bring?', opts:['Clear blue skies and warm sun','Heavy snow'], ans:0 }
-          ]
-        },
-        { id:'o8', lbl:'R-Controlled', title:'Unit 8: R-Controlled (ar, or, er)', desc:'When r follows a vowel, it shapes the sound.',
-          ph:[{g:'ar',h:'start (/ar/)'},{g:'or',h:'form (/or/)'},{g:'er',h:'term (/er/)'},{g:'p',h:'part (/p/)'}],
-          words:[
-            {w:'start',p:['st','ar','t'],e:'▶️',g:{es:'empezar',ar:'يبدأ',zh:'开始',uk:'починати',vi:'bắt đầu',prs:'شروع',ps:'پیل',fr:'commencer',pt:'começar',tl:'simula',ko:'시작'}},
-            {w:'form',p:['f','or','m'],e:'📄',g:{es:'formulario',ar:'استمارة',zh:'表格',uk:'бланк',vi:'mẫu đơn',prs:'فورم',ps:'فورمه',fr:'formulaire',pt:'formulário',tl:'pormularyo',ko:'양식'}},
-            {w:'term',p:['t','er','m'],e:'🎓',g:{es:'semestre',ar:'فصل',zh:'学期',uk:'семестр',vi:'học kỳ',prs:'سمستر',ps:'سمسټر',fr:'trimestre',pt:'semestre',tl:'termino',ko:'학기'}},
-            {w:'card',p:['c','ar','d'],e:'🪪',g:{es:'tarjeta',ar:'بطاقة',zh:'卡片',uk:'картка',vi:'thẻ',prs:'کارت',ps:'کارت',fr:'carte',pt:'cartão',tl:'kard',ko:'카드'}}
-          ],
-          stories:[
-            { id:'o8_1', title:'1. Starting a New Term', lines:['Before the term starts, fill out the form.','Show your ID card at the desk.','You are ready for class.'], q:'What should you show at the desk?', opts:['Your ID card','A library book'], ans:0 },
-            { id:'o8_2', title:'2. Parking Permit Order', lines:['Mark parks his car in the north lot.','He orders a term pass from the clerk.','Now he never arrives late for work!'], q:'Where does Mark park his car?', opts:['In the north lot','In a river'], ans:0 },
-            { id:'o8_3', title:'3. Farmers Market Morning', lines:['Herbs, corn, and jars of honey fill the carts.','Shoppers sort fresh produce in the morning air.','Supporting local farms helps the community!'], q:'What fills the carts at the market?', opts:['Herbs, corn, and jars of honey','Winter coats'], ans:0 }
-          ]
-        },
-        { id:'o9', lbl:'Vowel Review', title:'Unit 9: Mixed Long & Short Review', desc:'Contrast short and long vowels side by side.',
-          ph:[{g:'a',h:'plan (/a/)'},{g:'a_e',h:'date (/ay/)'},{g:'o',h:'job (/o/)'},{g:'o_e',h:'home (/oh/)'}],
-          words:[
-            {w:'plan',p:['p','l','a','n'],e:'📋',g:{es:'plan',ar:'خطة',zh:'计划',uk:'план',vi:'kế hoạch',prs:'پلان',ps:'پلان',fr:'plan',pt:'plano',tl:'plano',ko:'계획'}},
-            {w:'date',p:['d','a_e','t'],e:'📅',g:{es:'fecha',ar:'تاريخ',zh:'日期',uk:'дата',vi:'ngày',prs:'تاریخ',ps:'نېټه',fr:'date',pt:'data',tl:'petsa',ko:'날짜'}},
-            {w:'job',p:['j','o','b'],e:'💼',g:{es:'trabajo',ar:'وظيفة',zh:'工作',uk:'робота',vi:'công việc',prs:'وظیفه',ps:'دنده',fr:'emploi',pt:'emprego',tl:'trabaho',ko:'직업'}},
-            {w:'home',p:['h','o_e','m'],e:'🏠',g:{es:'casa',ar:'منزل',zh:'家',uk:'дім',vi:'nhà',prs:'خانه',ps:'کور',fr:'maison',pt:'casa',tl:'bahay',ko:'집'}}
-          ],
-          stories:[
-            { id:'o9_1', title:'1. Balancing Work and Home', lines:['A good plan helps at every job.','Write each key date on your calendar.','Enjoy quiet study time at home.'], q:'Where should you write each key date?', opts:['On your calendar','On your shoe'], ans:0 },
-            { id:'o9_2', title:'2. Tap vs. Tape', lines:['Sam taps the lid on a tin can.','Then he uses clear tape to seal the box.','One silent e changes the whole vowel sound!'], q:'What does Sam use to seal the box?', opts:['Clear tape','Water'], ans:0 },
-            { id:'o9_3', title:'3. Hop vs. Hope', lines:['Athletes hop over cones during warmups.','They hope to set a personal best time.','Practice turns small steps into big wins!'], q:'What do athletes hop over during warmups?', opts:['Cones','Cars'], ans:0 }
-          ]
-        },
-        { id:'o10', lbl:'Fluency Lab', title:'Unit 10: Everyday Fluency Passage', desc:'Put all short vowels, digraphs, blends, and long vowels together.',
-          ph:[{g:'ee',h:'meet (/ee/)'},{g:'ai',h:'train (/ay/)'},{g:'oa',h:'goal (/oh/)'},{g:'u_e',h:'rule (/oo/)'}],
-          words:[
-            {w:'meet',p:['m','ee','t'],e:'🤝',g:{es:'reunirse',ar:'يجتمع',zh:'见面',uk:'зустрічатися',vi:'gặp',prs:'ملاقات',ps:'لیدل',fr:'rencontrer',pt:'encontrar',tl:'magkita',ko:'만나다'}},
-            {w:'train',p:['tr','ai','n'],e:'🚆',g:{es:'tren',ar:'قطار',zh:'火车',uk:'поїзд',vi:'tàu hỏa',prs:'قطار',ps:'اورګاډی',fr:'train',pt:'trem',tl:'tren',ko:'기차'}},
-            {w:'goal',p:['g','oa','l'],e:'🎯',g:{es:'meta',ar:'هدف',zh:'目标',uk:'мета',vi:'mục tiêu',prs:'هدف',ps:'موخه',fr:'objectif',pt:'meta',tl:'layunin',ko:'목표'}},
-            {w:'team',p:['t','ea','m'],e:'👥',g:{es:'equipo',ar:'فريق',zh:'团队',uk:'команда',vi:'đội',prs:'تیم',ps:'ټیم',fr:'équipe',pt:'equipe',tl:'koponan',ko:'팀'}}
-          ],
-          stories:[
-            { id:'o10_1', title:'1. Reaching Our Reading Goal', lines:['Our class team meets each week to read.','We ride the train and practice new words.','Reading English well is our shared goal!'], q:'What is the class team\'s shared goal?', opts:['Reading English well','Running a marathon'], ans:0 },
-            { id:'o10_2', title:'2. Library Card Success', lines:['Sofia and Pete visit the city library.','They check out books on science and art.','Reading every day opens doors everywhere!'], q:'What do Sofia and Pete check out?', opts:['Books on science and art','Bicycles'], ans:0 },
-            { id:'o10_3', title:'3. Proud of Our Progress', lines:['Each unit builds strong phonics skills.','From short vowels to long vowel teams, you can decode it all.','Keep reading aloud with confidence!'], q:'What does each unit build?', opts:['Strong phonics skills','A brick house'], ans:0 }
+            { id:'o7_1', title:'1. Application Due Date', lines:['Luis checks the due date on his school form.','He follows each rule with care.','His goal to graduate in June is true!'], q:'When is Luis\'s goal to graduate?', opts:['In June','In October'], ans:0 },
+            { id:'o7_2', title:'2. Blue Bus Route', lines:['Sue rides the blue express route to work.','She uses a student pass to save money.','The bus arrives right on cue!'], q:'Which route does Sue ride?', opts:['The blue express route','The red train'], ans:0 },
+            { id:'o7_3', title:'3. Group Project Clue', lines:['Bruce shares a helpful clue with his group.','They review the lab rules before starting.','Everyone does a super job!'], q:'What do they review before starting?', opts:['The lab rules','A sports score'], ans:0 }
           ]
         }
       ]
     };
 
-    var st = { level:'kids', lang:'en', u:0, sIdx:0, w:0, stars:0, done:[], name:'', custom:null };
-    try {
-      var s = JSON.parse(localStorage.getItem('ell_phonics_v8') || '{}');
-      if (s.stars) st.stars = s.stars;
-      if (s.done) st.done = s.done;
-      if (s.name) st.name = s.name;
-    } catch(e) {}
-    var qp = new URLSearchParams(location.search);
-    if (qp.get('level') === 'older') st.level = 'older';
-    if (qp.get('lang')) st.lang = qp.get('lang');
-    if (qp.get('c')) { try { st.custom = JSON.parse(decodeURIComponent(escape(atob(qp.get('c'))))); } catch(e){} }
-
-    function save() { try { localStorage.setItem('ell_phonics_v8', JSON.stringify({stars:st.stars, done:st.done, name:st.name})); } catch(e){} }
-    function toast(m) {
-      var el = document.getElementById('toast'); el.textContent = m; el.classList.remove('hidden');
-      clearTimeout(window._tt); window._tt = setTimeout(function(){ el.classList.add('hidden'); }, 2600);
-    }
-    function units() { return st.custom ? [st.custom].concat(DATA[st.level]) : DATA[st.level]; }
-
-    function advanceStory() {
-      var list = units(), unit = list[st.u] || list[0];
-      if (st.sIdx < unit.stories.length - 1) {
-        st.sIdx++;
-        resetRecordingUI();
-        render();
-        toast('✨ Great job! Next up: ' + unit.stories[st.sIdx].title);
-      } else if (st.u < list.length - 1) {
-        st.u++;
-        st.sIdx = 0;
-        st.w = 0;
-        resetRecordingUI();
-        render();
-        toast('🎉 Unit Complete! Welcome to ' + list[st.u].title);
-      } else {
-        toast('🏆 Incredible! You completed all stories in this level!');
-      }
-    }
-
-    function render() {
-      document.body.className = 'min-h-screen ' + (st.level === 'kids' ? 'level-kids' : '');
-      document.documentElement.dir = ['ar','prs','ps'].indexOf(st.lang) > -1 ? 'rtl' : 'ltr';
-      document.getElementById('langSelect').value = st.lang;
-      document.getElementById('starCount').textContent = st.stars;
-      document.getElementById('btnKids').className = st.level === 'kids' ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-teal-800' : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600';
-      document.getElementById('btnOlder').className = st.level === 'older' ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-teal-800' : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600';
-
-      var list = units(), unit = list[st.u] || list[0];
-      if (st.sIdx >= unit.stories.length) st.sIdx = 0;
-      var story = unit.stories[st.sIdx];
-
-      document.getElementById('unitBadge').textContent = 'Unit ' + (st.u + 1) + ' of ' + list.length;
-      document.getElementById('unitTitle').textContent = unit.title;
-      document.getElementById('unitFocusDesc').textContent = unit.desc;
-
-      var tabs = document.getElementById('unitTabs'); tabs.innerHTML = '';
-      list.forEach(function(item, i) {
-        var storiesDone = item.stories.filter(function(s){ return st.done.indexOf(s.id) > -1; }).length;
-        var b = document.createElement('button'); b.type = 'button';
-        b.className = 'px-3 py-2 rounded-2xl border text-left ' + (i === st.u ? 'bg-teal-600 text-white border-teal-600' : 'bg-slate-50 border-slate-200');
-        b.innerHTML = '<div class="text-[11px] font-bold opacity-80">' + (storiesDone === item.stories.length ? '⭐⭐⭐ Done' : 'Unit ' + (i+1) + ' (' + storiesDone + '/' + item.stories.length + ')') + '</div><div class="text-xs sm:text-sm font-extrabold truncate">' + item.lbl + '</div>';
-        b.onclick = function(){ st.u = i; st.sIdx = 0; st.w = 0; resetRecordingUI(); render(); };
-        tabs.appendChild(b);
-      });
-
-      var pb = document.getElementById('phonemeBoard'); pb.innerHTML = '';
-      unit.ph.forEach(function(p) {
-        var b = document.createElement('button'); b.type = 'button';
-        b.className = 'tile bg-teal-50 border-2 border-teal-200 rounded-2xl p-4 text-center';
-        b.innerHTML = '<div class="text-3xl sm:text-4xl font-black text-teal-900">' + p.g.replace('_e',' _ e') + '</div><div class="text-xs font-bold text-teal-700 mt-1">🔊 ' + p.h + '</div>';
-        b.onclick = function(){ saySound(p.g, b); };
-        pb.appendChild(b);
-      });
-
-      var word = unit.words[st.w] || unit.words[0];
-      document.getElementById('activeWordEmoji').textContent = word.e || '🔤';
-      var wt = document.getElementById('activeWordTiles'); wt.innerHTML = '';
-      word.p.forEach(function(part, idx) {
-        var b = document.createElement('button'); b.type = 'button'; b.id = 'bt_' + idx;
-        b.className = 'tile min-w-[64px] h-16 px-4 rounded-2xl bg-white border-2 border-indigo-300 text-3xl font-black';
-        b.textContent = part.replace('_e',' _ e');
-        b.onclick = function(){ saySound(part, b); };
-        wt.appendChild(b);
-      });
-      document.getElementById('activeWordGloss').textContent = (st.lang !== 'en' && word.g && word.g[st.lang]) ? (word.w + ' — ' + word.g[st.lang]) : word.w;
-
-      var wb = document.getElementById('wordBankGrid'); wb.innerHTML = '';
-      unit.words.forEach(function(item, idx) {
-        var b = document.createElement('button'); b.type = 'button';
-        b.className = 'px-4 py-3 rounded-2xl border-2 text-left flex justify-between items-center font-extrabold text-sm ' + (idx === st.w ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white border-slate-200');
-        var gl = (st.lang !== 'en' && item.g && item.g[st.lang]) ? ' (' + item.g[st.lang] + ')' : '';
-        b.textContent = (item.e || '🔤') + ' ' + item.w + gl + ' 🔊';
-        b.onclick = function(){ st.w = idx; render(); speakNow(item.w, 0.9); };
-        wb.appendChild(b);
-      });
-
-      var sTabs = document.getElementById('storyTabs'); sTabs.innerHTML = '';
-      unit.stories.forEach(function(sItem, idx) {
-        var isRead = st.done.indexOf(sItem.id) > -1;
-        var b = document.createElement('button'); b.type = 'button';
-        b.className = 'px-3.5 py-2.5 rounded-2xl border text-left flex items-center justify-between transition ' +
-          (idx === st.sIdx
-            ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
-            : 'bg-emerald-50/70 hover:bg-emerald-100 border-emerald-200 text-emerald-950');
-        b.innerHTML = '<span class="text-xs sm:text-sm font-extrabold truncate">' + sItem.title + '</span>' +
-                      '<span class="ml-2 text-sm">' + (isRead ? '⭐' : '📖') + '</span>';
-        b.onclick = function(){ st.sIdx = idx; resetRecordingUI(); render(); };
-        sTabs.appendChild(b);
-      });
-
-      document.getElementById('storyTitle').textContent = story.title;
-      var ss = document.getElementById('storySentences'); ss.innerHTML = '';
-      story.lines.forEach(function(line) {
-        var row = document.createElement('div');
-        row.className = 'flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3';
-        var p = document.createElement('p'); p.className = 'text-base sm:text-lg font-bold'; p.textContent = line;
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'no-print w-10 h-10 rounded-xl bg-white border border-slate-300 font-bold'; b.textContent = '🔊';
-        b.onclick = function(){ speakNow(line, 0.85); };
-        row.appendChild(p); row.appendChild(b); ss.appendChild(row);
-      });
-
-      var btnStory = document.getElementById('btnCompleteStory');
-      if (st.done.indexOf(story.id) > -1) {
-        btnStory.textContent = '⭐ Story Star Earned!';
-        btnStory.className = 'px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-sm';
-      } else {
-        btnStory.textContent = '⭐ I Read This Story!';
-        btnStory.className = 'px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition';
-      }
-
-      document.getElementById('compQuestion').textContent = story.q;
-      var co = document.getElementById('compOptions'); co.innerHTML = '';
-      story.opts.forEach(function(opt, idx) {
-        var b = document.createElement('button'); b.type = 'button';
-        b.className = 'px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 text-xs sm:text-sm font-bold';
-        b.textContent = opt;
-        b.onclick = function(){
-          if (idx === story.ans) {
-            addStar(story.id + '_q', '⭐ Great job! +1 Star');
-            setTimeout(advanceStory, 1300);
-          } else {
-            toast('Read the story again and try once more!');
-          }
-        };
-        co.appendChild(b);
-      });
-    }
-
-    function addStar(key, msg) {
-      if (st.done.indexOf(key) === -1) { st.done.push(key); st.stars++; save(); render(); toast(msg); }
-      else { toast('⭐ Star already earned!'); }
-    }
-
-    // Voice Recording, Playback & Gentle Encouraging Feedback
-    var mediaRecorder = null;
-    var audioChunks = [];
-    var recordedAudioUrl = null;
-    var recordedAudioEl = null;
-    var speechRec = null;
-    var spokenTranscript = '';
-    var isRecording = false;
-
-    function resetRecordingUI() {
-      isRecording = false;
-      recordedAudioUrl = null;
-      spokenTranscript = '';
-      var btnRec = document.getElementById('btnRecordStory');
-      var btnPlay = document.getElementById('btnPlayRecording');
-      var fbBox = document.getElementById('voiceFeedbackBox');
-      if (btnRec) {
-        btnRec.textContent = '🎙️ Record My Voice';
-        btnRec.className = 'px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition';
-      }
-      if (btnPlay) btnPlay.classList.add('hidden');
-      if (fbBox) fbBox.classList.add('hidden');
-    }
-
-    function evaluateGentleReading(story, transcript) {
-      var fbBox = document.getElementById('voiceFeedbackBox');
-      var fbText = document.getElementById('voiceFeedbackText');
-      var fbBtns = document.getElementById('voicePracticeBtns');
-      fbBtns.innerHTML = '';
-
-      var targetWords = story.lines.join(' ').toLowerCase().replace(/[^a-z\s']/g, '').split(/\s+/).filter(Boolean);
-      var saidWords = (transcript || '').toLowerCase().replace(/[^a-z\s']/g, '').split(/\s+/).filter(Boolean);
-
-      if (!saidWords.length) {
-        var msg = '🌟 Wonderful reading out loud! Tap "Listen to Me!" to hear your voice!';
-        fbText.textContent = msg;
-        fbBox.classList.remove('hidden');
-        speakNow('Wonderful reading out loud! Tap Listen to Me to hear your voice!', 0.95, 1.05);
-        return;
-      }
-
-      var matched = [];
-      var missed = [];
-      targetWords.forEach(function(w) {
-        if (saidWords.indexOf(w) > -1) {
-          if (matched.indexOf(w) === -1) matched.push(w);
-        } else {
-          if (missed.indexOf(w) === -1 && w.length > 2) missed.push(w);
-        }
-      });
-
-      var cheer = '';
-      if (missed.length === 0) {
-        cheer = '🌟 Superstar reader! You read every single word clearly!';
-      } else if (matched.length > 0) {
-        cheer = '💖 Great job reading "' + matched.slice(0, 3).join(', ') + '"! Tap a word below to practice it together:';
-      } else {
-        cheer = '🌟 Awesome job practicing your reading voice! Tap any word below to hear it together:';
-      }
-
-      fbText.textContent = cheer;
-      fbBox.classList.remove('hidden');
-      speakNow(cheer.replace(/[🌟💖]/g, ''), 0.95, 1.05);
-
-      missed.slice(0, 3).forEach(function(mw) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'px-2.5 py-1 rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-950 text-xs font-bold transition';
-        b.textContent = '🔊 Practice "' + mw + '"';
-        b.onclick = function() { speakNow(mw, 0.85, 1.0); };
-        fbBtns.appendChild(b);
-      });
-    }
-
-    document.getElementById('btnRecordStory').onclick = function() {
-      var btnRec = document.getElementById('btnRecordStory');
-      var story = units()[st.u].stories[st.sIdx];
-
-      if (isRecording) {
-        isRecording = false;
-        if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
-        if (speechRec) { try { speechRec.stop(); } catch (e) {} }
-        btnRec.textContent = '🎙️ Record Again';
-        btnRec.className = 'px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition';
-        return;
-      }
-
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        toast('Microphone recording is not supported in this browser.');
-        return;
-      }
-
-      navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
-        audioChunks = [];
-        spokenTranscript = '';
-        mediaRecorder = new MediaRecorder(stream);
-        mediaRecorder.ondataavailable = function(e) {
-          if (e.data && e.data.size > 0) audioChunks.push(e.data);
-        };
-        mediaRecorder.onstop = function() {
-          stream.getTracks().forEach(function(t) { t.stop(); });
-          var blob = new Blob(audioChunks, { type: 'audio/webm' });
-          recordedAudioUrl = URL.createObjectURL(blob);
-          document.getElementById('btnPlayRecording').classList.remove('hidden');
-          evaluateGentleReading(story, spokenTranscript);
-        };
-
-        var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (SpeechRecognition) {
-          speechRec = new SpeechRecognition();
-          speechRec.lang = 'en-US';
-          speechRec.continuous = true;
-          speechRec.interimResults = true;
-          speechRec.onresult = function(ev) {
-            var txt = '';
-            for (var i = 0; i < ev.results.length; i++) {
-              txt += ' ' + ev.results[i][0].transcript;
-            }
-            spokenTranscript = txt.trim();
-          };
+    var st = { level:'kids', lang:'en', u:0, sIdx:0, w:0, stars:0, done:[], name:'', custom:null, gameMode:'sound', targetSound:'', targetWord:null };
+// ... existing code ... -->
           speechRec.onerror = function() {};
           try { speechRec.start(); } catch (e) {}
         }
@@ -860,58 +576,5 @@
       recordedAudioEl.play();
     };
 
-    document.getElementById('btnKids').onclick = function(){ st.level='kids'; st.u=0; st.sIdx=0; st.w=0; resetRecordingUI(); render(); };
-    document.getElementById('btnOlder').onclick = function(){ st.level='older'; st.u=0; st.sIdx=0; st.w=0; resetRecordingUI(); render(); };
-    document.getElementById('langSelect').onchange = function(e){ st.lang=e.target.value; render(); };
-    document.getElementById('btnSoundOut').onclick = function(){
-      var w = units()[st.u].words[st.w];
-      w.p.forEach(function(part, i){ setTimeout(function(){ saySound(part, document.getElementById('bt_'+i)); }, i*650); });
-      setTimeout(function(){ speakNow(w.w, 0.85); }, w.p.length*650 + 200);
-    };
-    document.getElementById('btnBlendWord').onclick = function(){ speakNow(units()[st.u].words[st.w].w, 0.95); };
-    document.getElementById('btnReadSlow').onclick = function(){ speakNow(units()[st.u].stories[st.sIdx].lines.join(' '), 0.75); };
-    document.getElementById('btnReadNormal').onclick = function(){ speakNow(units()[st.u].stories[st.sIdx].lines.join(' '), 1.0); };
-    document.getElementById('btnCompleteStory').onclick = function(){
-      var story = units()[st.u].stories[st.sIdx];
-      var hadQuiz = st.done.indexOf(story.id + '_q') > -1;
-      addStar(story.id, '⭐ Completed "' + story.title + '"!');
-      if (hadQuiz) { setTimeout(advanceStory, 1300); }
-    };
-
-    document.getElementById('btnApplyCustom').onclick = function(){
-      var t = document.getElementById('custTitle').value.trim() || 'Custom Unit';
-      var ph = (document.getElementById('custSounds').value || 's,a,t').split(',').map(function(x){ return {g:x.trim(), h:'/'+x.trim()+'/'}; });
-      var words = (document.getElementById('custWords').value || 's-a-t').split(',').map(function(w){ var p=w.trim().split('-'); return {w:p.join(''), p:p, e:'🔤', g:{}}; });
-      var stLines = (document.getElementById('custStory').value || 'Pat sat on the mat.').split('\n').filter(Boolean);
-      st.custom = { id:'custom', lbl:'Custom', title:t, desc:'Teacher custom unit.', ph:ph, words:words, stories:[{id:'custom_1', title:t, lines:stLines, q:'Finished reading?', opts:['Yes!'], ans:0}] };
-      st.u = 0; st.sIdx = 0; st.w = 0; render();
-      var url = new URL(location.href); url.searchParams.set('c', btoa(unescape(encodeURIComponent(JSON.stringify(st.custom)))));
-      if (navigator.clipboard) navigator.clipboard.writeText(url.toString());
-      toast('🔗 Custom unit loaded & Class Link copied!');
-    };
-
-    document.getElementById('btnReport').onclick = function(){
-      document.getElementById('studentNameInput').value = st.name;
-      document.getElementById('modalStarCount').textContent = st.stars;
-      document.getElementById('reportDate').textContent = new Date().toLocaleDateString();
-      var cl = document.getElementById('completedList'); cl.innerHTML = '';
-      (st.done.length ? st.done : ['No stories completed yet']).forEach(function(k){
-        var li = document.createElement('li'); li.className = 'bg-slate-50 px-3 py-2 rounded-xl border border-slate-200';
-        li.textContent = (st.done.length ? '⭐ ' : '') + k; cl.appendChild(li);
-      });
-      document.getElementById('btnClearStep1').classList.remove('hidden');
-      document.getElementById('clearConfirmBox').classList.add('hidden');
-      document.getElementById('reportModal').classList.remove('hidden');
-      document.getElementById('reportModal').classList.add('flex');
-    };
-    document.getElementById('btnCloseModal').onclick = function(){ document.getElementById('reportModal').classList.add('hidden'); };
-    document.getElementById('studentNameInput').oninput = function(e){ st.name = e.target.value; save(); };
-    document.getElementById('btnPrintReport').onclick = function(){ window.print(); };
-    document.getElementById('btnClearStep1').onclick = function(){ document.getElementById('btnClearStep1').classList.add('hidden'); document.getElementById('clearConfirmBox').classList.remove('hidden'); document.getElementById('clearConfirmBox').classList.add('flex'); };
-    document.getElementById('btnClearNo').onclick = function(){ document.getElementById('btnClearStep1').classList.remove('hidden'); document.getElementById('clearConfirmBox').classList.add('hidden'); };
-    document.getElementById('btnClearYes').onclick = function(){ st.stars=0; st.done=[]; st.name=''; save(); document.getElementById('btnCloseModal').click(); render(); toast('🗑️ Session log cleared.'); };
-
-    render();
-  </script>
-</body>
-</html>
+    document.getElementById('tabGameSound').onclick = function() {
+// ... existing code ... -->
