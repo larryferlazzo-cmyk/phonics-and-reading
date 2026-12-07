@@ -554,7 +554,391 @@
     };
 
     var st = { level:'kids', lang:'en', u:0, sIdx:0, w:0, stars:0, done:[], name:'', custom:null, gameMode:'sound', targetSound:'', targetWord:null };
-// ... existing code ... -->
+    try {
+      var saved = JSON.parse(localStorage.getItem('ell_phonics_v2') || '{}');
+      if (saved.stars) st.stars = saved.stars;
+      if (saved.done) st.done = saved.done;
+      if (saved.name) st.name = saved.name;
+      if (saved.level) st.level = saved.level;
+    } catch (e) {}
+
+    function save() {
+      try {
+        localStorage.setItem('ell_phonics_v2', JSON.stringify({ stars: st.stars, done: st.done, name: st.name, level: st.level }));
+      } catch (e) {}
+    }
+
+    function toast(msg) {
+      var el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(function(){ el.classList.add('hidden'); }, 3200);
+    }
+
+    function addStar(key, msg) {
+      if (st.done.indexOf(key) === -1) {
+        st.done.push(key);
+        st.stars++;
+        save();
+        render();
+        toast(msg);
+      } else {
+        toast('⭐ Star already earned! Try the next story or unit.');
+      }
+    }
+
+    function getActiveUnits() {
+      if (st.custom) return [st.custom];
+      return DATA[st.level] || DATA.kids;
+    }
+
+    function advanceStory() {
+      var units = getActiveUnits();
+      var unit = units[st.u];
+      if (st.sIdx < unit.stories.length - 1) {
+        st.sIdx++;
+        resetRecordingUI();
+        render();
+        toast('✨ Next story: ' + unit.stories[st.sIdx].title);
+      } else if (st.u < units.length - 1) {
+        st.u++;
+        st.sIdx = 0;
+        st.w = 0;
+        resetRecordingUI();
+        setupGames();
+        render();
+        toast('🎉 Unit complete! Moving to ' + units[st.u].title);
+      } else {
+        toast('🏆 Congratulations! You completed all stories in this level!');
+      }
+    }
+
+    function setupGames() {
+      var units = getActiveUnits();
+      var unit = units[st.u] || units[0];
+      var phList = unit.ph.slice();
+      var chosenPh = phList[Math.floor(Math.random() * phList.length)];
+      st.targetSound = chosenPh.g;
+
+      var sChoices = document.getElementById('soundGameChoices');
+      sChoices.innerHTML = '';
+      phList.forEach(function(item) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tile py-3.5 px-3 rounded-2xl bg-white hover:bg-pink-100 border-2 border-pink-300 text-xl sm:text-2xl font-extrabold text-pink-950 shadow-sm';
+        b.textContent = item.g.replace('_e', ' _ e');
+        b.onclick = function() {
+          if (item.g === st.targetSound) {
+            saySound(item.g, b);
+            addStar(unit.id + '_g1', '🕵️‍♀️ Correct! You matched "' + item.g.replace('_e','_e') + '"! +1 Star!');
+            setTimeout(setupGames, 900);
+          } else {
+            saySound(item.g, b);
+            toast('Not quite—that says /' + item.g.replace('_e','_e') + '/. Tap the speaker to listen again!');
+          }
+        };
+        sChoices.appendChild(b);
+      });
+
+      var wList = unit.words.slice();
+      var chosenW = wList[Math.floor(Math.random() * wList.length)];
+      st.targetWord = chosenW;
+      document.getElementById('matchGameEmoji').textContent = chosenW.e;
+
+      var mChoices = document.getElementById('matchGameChoices');
+      mChoices.innerHTML = '';
+      wList.forEach(function(wObj) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tile py-3 px-3 rounded-2xl bg-white hover:bg-amber-100 border-2 border-amber-300 text-base sm:text-lg font-extrabold text-amber-950 shadow-sm';
+        var gloss = (st.lang !== 'en' && wObj.g && wObj.g[st.lang]) ? (' (' + wObj.g[st.lang] + ')') : '';
+        b.textContent = wObj.w + gloss;
+        b.onclick = function() {
+          speakNow(wObj.w, 0.9);
+          if (wObj.w === st.targetWord.w) {
+            addStar(unit.id + '_g2', '🎯 Great match! That word is "' + wObj.w + '"! +1 Star!');
+            setTimeout(setupGames, 900);
+          } else {
+            toast('Good try! That word is "' + wObj.w + '". Look at the picture and try again!');
+          }
+        };
+        mChoices.appendChild(b);
+      });
+    }
+
+    function render() {
+      document.body.className = st.level === 'kids' ? 'min-h-screen level-kids' : 'min-h-screen';
+      document.getElementById('btnKids').className = st.level === 'kids'
+        ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-teal-800 shadow-sm'
+        : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600';
+      document.getElementById('btnOlder').className = st.level === 'older'
+        ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-teal-800 shadow-sm'
+        : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600';
+
+      document.getElementById('starCount').textContent = st.stars;
+
+      var units = getActiveUnits();
+      if (st.u >= units.length) st.u = 0;
+      var unit = units[st.u];
+      if (st.sIdx >= unit.stories.length) st.sIdx = 0;
+      var story = unit.stories[st.sIdx];
+
+      document.getElementById('unitBadge').textContent = 'Unit ' + (st.u + 1) + ' of ' + units.length;
+      document.getElementById('unitTitle').textContent = unit.title;
+      document.getElementById('unitFocusDesc').textContent = unit.desc;
+
+      var tabs = document.getElementById('unitTabs');
+      tabs.innerHTML = '';
+      units.forEach(function(item, i) {
+        var storiesDone = item.stories.filter(function(s){ return st.done.indexOf(s.id) > -1; }).length;
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'px-3 py-2.5 rounded-2xl border text-left transition ' + (i === st.u
+          ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
+          : 'bg-slate-50 hover:bg-teal-50 border-slate-200 text-slate-800');
+        b.innerHTML = '<div class="text-[11px] font-bold opacity-85">' +
+          (storiesDone === item.stories.length ? '⭐⭐⭐ Done' : 'Unit ' + (i + 1) + ' (' + storiesDone + '/' + item.stories.length + ')') +
+          '</div><div class="text-xs sm:text-sm font-extrabold truncate">' + item.lbl + '</div>';
+        b.onclick = function() {
+          st.u = i;
+          st.sIdx = 0;
+          st.w = 0;
+          resetRecordingUI();
+          setupGames();
+          render();
+        };
+        tabs.appendChild(b);
+      });
+
+      var pb = document.getElementById('phonemeBoard');
+      pb.innerHTML = '';
+      unit.ph.forEach(function(p) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tile bg-teal-50 hover:bg-teal-100 border-2 border-teal-200 rounded-2xl p-4 text-center';
+        b.innerHTML = '<div class="text-2xl sm:text-3xl font-extrabold text-teal-950">' + p.g.replace('_e', ' _ e') + '</div><div class="text-xs font-semibold text-teal-800 mt-1">🔊 ' + p.h + '</div>';
+        b.onclick = function() { saySound(p.g, b); };
+        pb.appendChild(b);
+      });
+
+      var word = unit.words[st.w] || unit.words[0];
+      document.getElementById('activeWordEmoji').textContent = word.e || '📖';
+      var wt = document.getElementById('activeWordTiles');
+      wt.innerHTML = '';
+      word.p.forEach(function(part, idx) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.id = 'bt_' + idx;
+        b.className = 'tile min-w-[60px] h-14 px-3.5 rounded-2xl bg-white border-2 border-indigo-300 text-2xl sm:text-3xl font-extrabold text-indigo-950 shadow-sm';
+        b.textContent = part.replace('_e', ' _ e');
+        b.onclick = function() { saySound(part, b); };
+        wt.appendChild(b);
+      });
+      var glossTxt = word.w;
+      if (st.lang !== 'en' && word.g && word.g[st.lang]) {
+        glossTxt += '  •  ' + word.g[st.lang];
+      }
+      document.getElementById('activeWordGloss').textContent = glossTxt;
+
+      var wb = document.getElementById('wordBankGrid');
+      wb.innerHTML = '';
+      unit.words.forEach(function(item, idx) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'px-3.5 py-2.5 rounded-2xl border text-left flex justify-between items-center font-bold text-xs sm:text-sm transition ' + (idx === st.w
+          ? 'bg-indigo-600 text-white border-indigo-600'
+          : 'bg-white hover:bg-indigo-50 border-slate-200 text-slate-800');
+        var tr = (st.lang !== 'en' && item.g && item.g[st.lang]) ? (' • ' + item.g[st.lang]) : '';
+        b.textContent = (item.e || '📖') + ' ' + item.w + tr + ' 🔊';
+        b.onclick = function() { st.w = idx; render(); speakNow(item.w, 0.9); };
+        wb.appendChild(b);
+      });
+
+      var sTabs = document.getElementById('storyTabs');
+      sTabs.innerHTML = '';
+      unit.stories.forEach(function(sItem, idx) {
+        var isRead = st.done.indexOf(sItem.id) > -1;
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'px-3.5 py-2.5 rounded-2xl border text-left transition flex items-center justify-between ' +
+          (idx === st.sIdx
+            ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
+            : 'bg-emerald-50/70 hover:bg-emerald-100 border-emerald-200 text-emerald-950');
+        b.innerHTML = '<span class="text-xs sm:text-sm font-extrabold truncate">' + sItem.title + '</span>' +
+                      '<span class="ml-2 text-sm">' + (isRead ? '⭐' : '📖') + '</span>';
+        b.onclick = function() { st.sIdx = idx; resetRecordingUI(); render(); };
+        sTabs.appendChild(b);
+      });
+
+      document.getElementById('storyTitle').textContent = story.title;
+      var ss = document.getElementById('storySentences');
+      ss.innerHTML = '';
+      story.lines.forEach(function(line) {
+        var row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-3 bg-emerald-50/60 border border-emerald-200 rounded-2xl px-4 py-3';
+        var p = document.createElement('p');
+        p.className = 'text-base sm:text-lg font-bold text-slate-900';
+        p.textContent = line;
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'no-print shrink-0 w-10 h-10 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-300 text-base font-bold';
+        b.textContent = '🔊';
+        b.onclick = function() { speakNow(line, 0.85); };
+        row.appendChild(p);
+        row.appendChild(b);
+        ss.appendChild(row);
+      });
+
+      var btnStory = document.getElementById('btnCompleteStory');
+      if (st.done.indexOf(story.id) > -1) {
+        btnStory.textContent = '⭐ Story Star Earned!';
+        btnStory.className = 'px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-sm';
+      } else {
+        btnStory.textContent = '⭐ I Read This Story!';
+        btnStory.className = 'px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition';
+      }
+
+      document.getElementById('compQuestion').textContent = story.q;
+      var co = document.getElementById('compOptions');
+      co.innerHTML = '';
+      story.opts.forEach(function(opt, idx) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 text-xs sm:text-sm font-bold text-indigo-950 transition';
+        b.textContent = opt;
+        b.onclick = function() {
+          if (idx === story.ans) {
+            addStar(story.id + '_q', '⭐ Great comprehension! +1 Star!');
+            setTimeout(advanceStory, 1200);
+          } else {
+            toast('Re-read the story sentences above and try again!');
+          }
+        };
+        co.appendChild(b);
+      });
+    }
+
+    // Voice Recording, Playback & Gentle Encouraging Feedback
+    var mediaRecorder = null;
+    var audioChunks = [];
+    var recordedAudioUrl = null;
+    var recordedAudioEl = null;
+    var speechRec = null;
+    var spokenTranscript = '';
+    var isRecording = false;
+
+    function resetRecordingUI() {
+      isRecording = false;
+      recordedAudioUrl = null;
+      spokenTranscript = '';
+      var btnRec = document.getElementById('btnRecordStory');
+      var btnPlay = document.getElementById('btnPlayRecording');
+      var fbBox = document.getElementById('voiceFeedbackBox');
+      if (btnRec) {
+        btnRec.textContent = '🎙️ Record My Voice';
+        btnRec.className = 'px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition';
+      }
+      if (btnPlay) btnPlay.classList.add('hidden');
+      if (fbBox) fbBox.classList.add('hidden');
+    }
+
+    function evaluateGentleReading(story, transcript) {
+      var fbBox = document.getElementById('voiceFeedbackBox');
+      var fbText = document.getElementById('voiceFeedbackText');
+      var fbBtns = document.getElementById('voicePracticeBtns');
+      fbBtns.innerHTML = '';
+
+      var targetWords = story.lines.join(' ').toLowerCase().replace(/[^a-z\s']/g, '').split(/\s+/).filter(Boolean);
+      var saidWords = (transcript || '').toLowerCase().replace(/[^a-z\s']/g, '').split(/\s+/).filter(Boolean);
+
+      if (!saidWords.length) {
+        fbText.textContent = '🌟 Wonderful reading out loud! Tap "Listen to Me!" to hear your recording.';
+        fbBox.classList.remove('hidden');
+        speakNow('Wonderful reading out loud! Tap Listen to Me to hear your recording.', 0.95, 1.05);
+        return;
+      }
+
+      var matched = [];
+      var missed = [];
+      targetWords.forEach(function(w) {
+        if (saidWords.indexOf(w) > -1) {
+          if (matched.indexOf(w) === -1) matched.push(w);
+        } else {
+          if (missed.indexOf(w) === -1 && w.length > 2) missed.push(w);
+        }
+      });
+
+      var cheer = '';
+      if (missed.length === 0) {
+        cheer = '🎉 Excellent reading! You read every word clearly!';
+      } else if (matched.length > 0) {
+        cheer = '👏 Great job reading "' + matched.slice(0, 3).join(', ') + '"! Tap any word below to practice it:';
+      } else {
+        cheer = '🌟 Great effort reading aloud! Tap any word below to hear and practice it:';
+      }
+
+      fbText.textContent = cheer;
+      fbBox.classList.remove('hidden');
+      speakNow(cheer.replace(/[🎉👏🌟]/g, ''), 0.95, 1.05);
+
+      missed.slice(0, 3).forEach(function(mw) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'px-2.5 py-1 rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-950 text-xs font-bold transition';
+        b.textContent = '🔊 Practice "' + mw + '"';
+        b.onclick = function() { speakNow(mw, 0.85, 1.02); };
+        fbBtns.appendChild(b);
+      });
+    }
+
+    document.getElementById('btnRecordStory').onclick = function() {
+      var btnRec = document.getElementById('btnRecordStory');
+      var units = getActiveUnits();
+      var story = units[st.u].stories[st.sIdx];
+
+      if (isRecording) {
+        isRecording = false;
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+        if (speechRec) { try { speechRec.stop(); } catch (e) {} }
+        btnRec.textContent = '🎙️ Record Again';
+        btnRec.className = 'px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition';
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        toast('Microphone recording is not supported in this browser.');
+        return;
+      }
+
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
+        audioChunks = [];
+        spokenTranscript = '';
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = function(e) {
+          if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+        mediaRecorder.onstop = function() {
+          stream.getTracks().forEach(function(t) { t.stop(); });
+          var blob = new Blob(audioChunks, { type: 'audio/webm' });
+          recordedAudioUrl = URL.createObjectURL(blob);
+          document.getElementById('btnPlayRecording').classList.remove('hidden');
+          evaluateGentleReading(story, spokenTranscript);
+        };
+
+        var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecognition) {
+          speechRec = new SpeechRecognition();
+          speechRec.lang = 'en-US';
+          speechRec.continuous = true;
+          speechRec.interimResults = true;
+          speechRec.onresult = function(ev) {
+            var txt = '';
+            for (var i = 0; i < ev.results.length; i++) {
+              txt += ' ' + ev.results[i][0].transcript;
+            }
+            spokenTranscript = txt.trim();
+          };
           speechRec.onerror = function() {};
           try { speechRec.start(); } catch (e) {}
         }
@@ -577,4 +961,127 @@
     };
 
     document.getElementById('tabGameSound').onclick = function() {
-// ... existing code ... -->
+      st.gameMode = 'sound';
+      document.getElementById('gameSoundBox').classList.remove('hidden');
+      document.getElementById('gameMatchBox').classList.add('hidden');
+      this.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-pink-600 text-white';
+      document.getElementById('tabGameMatch').className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700';
+    };
+    document.getElementById('tabGameMatch').onclick = function() {
+      st.gameMode = 'match';
+      document.getElementById('gameMatchBox').classList.remove('hidden');
+      document.getElementById('gameSoundBox').classList.add('hidden');
+      this.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-500 text-white';
+      document.getElementById('tabGameSound').className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700';
+    };
+    document.getElementById('btnPlayMysterySound').onclick = function() { saySound(st.targetSound); };
+    document.getElementById('btnMatchHint').onclick = function() { if (st.targetWord) speakNow(st.targetWord.w, 0.85); };
+
+    document.getElementById('btnKids').onclick = function() {
+      st.level = 'kids'; st.custom = null; st.u = 0; st.sIdx = 0; st.w = 0;
+      resetRecordingUI(); save(); setupGames(); render();
+    };
+    document.getElementById('btnOlder').onclick = function() {
+      st.level = 'older'; st.custom = null; st.u = 0; st.sIdx = 0; st.w = 0;
+      resetRecordingUI(); save(); setupGames(); render();
+    };
+    document.getElementById('langSelect').onchange = function(e) {
+      st.lang = e.target.value; setupGames(); render();
+    };
+
+    document.getElementById('btnSoundOut').onclick = function() {
+      var units = getActiveUnits();
+      var w = units[st.u].words[st.w];
+      w.p.forEach(function(part, i) { setTimeout(function() { saySound(part, document.getElementById('bt_' + i)); }, i * 650); });
+      setTimeout(function() { speakNow(w.w, 0.85); }, w.p.length * 650 + 200);
+    };
+    document.getElementById('btnBlendWord').onclick = function() {
+      var units = getActiveUnits();
+      speakNow(units[st.u].words[st.w].w, 0.95);
+    };
+    document.getElementById('btnReadSlow').onclick = function() {
+      var units = getActiveUnits();
+      speakNow(units[st.u].stories[st.sIdx].lines.join(' '), 0.75);
+    };
+    document.getElementById('btnReadNormal').onclick = function() {
+      var units = getActiveUnits();
+      speakNow(units[st.u].stories[st.sIdx].lines.join(' '), 1.0);
+    };
+    document.getElementById('btnCompleteStory').onclick = function() {
+      var units = getActiveUnits();
+      var story = units[st.u].stories[st.sIdx];
+      var hadQuiz = st.done.indexOf(story.id + '_q') > -1;
+      addStar(story.id, '⭐ Completed "' + story.title + '"!');
+      if (hadQuiz) {
+        setTimeout(advanceStory, 1200);
+      }
+    };
+
+    document.getElementById('btnApplyCustom').onclick = function() {
+      var title = document.getElementById('custTitle').value.trim() || 'Custom Unit';
+      var soundsRaw = document.getElementById('custSounds').value.split(',').map(function(s){ return s.trim(); }).filter(Boolean);
+      var wordsRaw = document.getElementById('custWords').value.split(',').map(function(s){ return s.trim(); }).filter(Boolean);
+      var linesRaw = document.getElementById('custStory').value.split('\n').map(function(s){ return s.trim(); }).filter(Boolean);
+      if (!soundsRaw.length || !wordsRaw.length) {
+        toast('Please enter at least one sound and one hyphenated word.');
+        return;
+      }
+      st.custom = {
+        id: 'cust1', lbl: title, title: title, desc: 'Teacher-customized phonics & reading practice.',
+        ph: soundsRaw.map(function(s){ return { g: s, h: '/' + s + '/' }; }),
+        words: wordsRaw.map(function(w){
+          var parts = w.split('-');
+          return { w: parts.join(''), p: parts, e: '📖', g: {} };
+        }),
+        stories: [{
+          id: 'cust1_1', title: title + ' Reading',
+          lines: linesRaw.length ? linesRaw : ['Practice reading each word above!'],
+          q: 'Did you read every sentence aloud?', opts: ['Yes, I did!', 'Not yet'], ans: 0
+        }]
+      };
+      st.u = 0; st.sIdx = 0; st.w = 0;
+      setupGames(); render();
+      toast('🔗 Custom unit loaded!');
+    };
+
+    document.getElementById('btnReport').onclick = function() {
+      document.getElementById('studentNameInput').value = st.name || '';
+      document.getElementById('modalStarCount').textContent = st.stars;
+      document.getElementById('reportDate').textContent = new Date().toLocaleDateString();
+      var cl = document.getElementById('completedList');
+      cl.innerHTML = '';
+      (st.done.length ? st.done : ['No activities completed yet.']).forEach(function(k) {
+        var li = document.createElement('li');
+        li.className = 'bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200';
+        li.textContent = (st.done.length ? '⭐ ' : '') + k;
+        cl.appendChild(li);
+      });
+      document.getElementById('btnClearStep1').classList.remove('hidden');
+      document.getElementById('clearConfirmBox').classList.add('hidden');
+      document.getElementById('reportModal').classList.remove('hidden');
+      document.getElementById('reportModal').classList.add('flex');
+    };
+    document.getElementById('studentNameInput').oninput = function(e) { st.name = e.target.value; save(); };
+    document.getElementById('btnCloseModal').onclick = function() { document.getElementById('reportModal').classList.add('hidden'); };
+    document.getElementById('btnPrintReport').onclick = function() { window.print(); };
+    document.getElementById('btnClearStep1').onclick = function() {
+      document.getElementById('btnClearStep1').classList.add('hidden');
+      document.getElementById('clearConfirmBox').classList.remove('hidden');
+      document.getElementById('clearConfirmBox').classList.add('flex');
+    };
+    document.getElementById('btnClearNo').onclick = function() {
+      document.getElementById('btnClearStep1').classList.remove('hidden');
+      document.getElementById('clearConfirmBox').classList.add('hidden');
+    };
+    document.getElementById('btnClearYes').onclick = function() {
+      st.stars = 0; st.done = []; save();
+      document.getElementById('btnCloseModal').click();
+      render();
+      toast('🗑️ Progress cleared!');
+    };
+
+    setupGames();
+    render();
+  </script>
+</body>
+</html>
