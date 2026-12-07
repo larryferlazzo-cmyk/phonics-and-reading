@@ -23,7 +23,7 @@
         <div class="w-11 h-11 rounded-2xl bg-teal-600 text-white flex items-center justify-center text-2xl">📖</div>
         <div>
           <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">Phonics &amp; Decodable Reader</h1>
-          <p class="text-xs text-slate-500">Tap any letter for its true phonetic sound • Blend &amp; read stories</p>
+          <p class="text-xs text-slate-500">Tap any letter for its true phonetic sound • Blend &amp; read 60 stories</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -92,15 +92,18 @@
     <section class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <span class="inline-block text-xs font-extrabold uppercase text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full mb-1">Step 3 • Decodable Story</span>
-          <h3 id="storyTitle" class="text-lg sm:text-xl font-extrabold text-slate-900">Sam the Cat</h3>
+          <span class="inline-block text-xs font-extrabold uppercase text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full mb-1">Step 3 • Decodable Stories (3 per Unit)</span>
+          <h3 id="storyTitle" class="text-lg sm:text-xl font-extrabold text-slate-900">1. Sam the Cat</h3>
         </div>
         <div class="no-print flex gap-2">
           <button id="btnReadSlow" type="button" class="px-3.5 py-2 rounded-2xl bg-slate-100 text-xs sm:text-sm font-bold">🐢 Read Slow (0.75x)</button>
           <button id="btnReadNormal" type="button" class="px-3.5 py-2 rounded-2xl bg-slate-800 text-white text-xs sm:text-sm font-bold">🐇 Read Normal (1.0x)</button>
         </div>
       </div>
+
+      <div id="storyTabs" class="no-print grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4"></div>
       <div id="storySentences" class="space-y-2.5 my-4"></div>
+
       <div class="no-print mt-5 pt-4 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="bg-teal-50/70 border border-teal-200 rounded-2xl p-4 space-y-3">
           <div>
@@ -171,10 +174,9 @@
   </div>
 
   <script>
-    // Updated short /a/ (16-harmonic /ae/ formant synthesis), short /i/ ('i-'), and hard /g/ ('go' at 1.25 rate)
     var SOUNDS = {
       a:'apple', e:'eh', i:'i-', o:'aw', u:'uh',
-      a_e:'ay', ai:'ay', ay:'ay', ee:'ee', ea:'ee', i_e:'eye', igh:'eye', o_e:'oh', oa:'oh', u_e:'oo', ue:'oo',
+      a_e:'ay', ai:'ay', ay:'ay', e_e:'ee', ee:'ee', ea:'ee', i_e:'eye', igh:'eye', o_e:'oh', oa:'oh', u_e:'oo', ue:'oo',
       ar:'are', or:'or', er:'er',
       b:'buh', c:'kuh', k:'kuh', ck:'kuh', d:'duh', f:'fuh', g:'go', h:'huh', j:'juh',
       l:'luh', m:'muh', n:'nuh', p:'puh', r:'ruh', s:'suh', t:'tuh', v:'vuh', w:'wuh', y:'yuh', z:'zuh',
@@ -218,7 +220,6 @@
         var now = ctx.currentTime;
         var dur = 0.28;
 
-        // Custom human glottal periodic wave (smooth vocal cord harmonics)
         var nHarmonics = 16;
         var real = new Float32Array(nHarmonics);
         var imag = new Float32Array(nHarmonics);
@@ -242,7 +243,6 @@
         env.gain.setValueAtTime(0.42, now + dur - 0.06);
         env.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
-        // Exact American English /ae/ formants (F1=660Hz, F2=1720Hz, F3=2410Hz)
         var formants = [
           { f: 660, q: 4.2, g: 1.0 },
           { f: 1720, q: 5.0, g: 0.62 },
@@ -290,8 +290,12 @@
             {w:'sat',p:['s','a','t'],e:'🪑',g:{es:'sentó',ar:'جلس',zh:'坐',uk:'сів',vi:'ngồi',prs:'نشست',ps:'کښېناست',fr:'assis',pt:'sentou',tl:'umupo',ko:'앉았다'}},
             {w:'map',p:['m','a','p'],e:'🗺️',g:{es:'mapa',ar:'خريطة',zh:'地图',uk:'карта',vi:'bản đồ',prs:'نقشه',ps:'نقشه',fr:'carte',pt:'mapa',tl:'mapa',ko:'지도'}}
           ],
-          stTitle:'Sam the Cat', st:['Sam is a fat cat.','Sam sat on a red mat.','Pat has a map for Sam.'],
-          q:'Where did Sam sit?', opts:['On a red mat','In a big bus'], ans:0 },
+          stories:[
+            { id:'k1_1', title:'1. Sam the Cat', lines:['Sam is a fat cat.','Sam sat on a red mat.','Pat has a map for Sam.'], q:'Where did Sam sit?', opts:['On a red mat','In a big bus'], ans:0 },
+            { id:'k1_2', title:'2. Max and the Jam', lines:['Max has a tan bag.','A cap and a pan fit in the bag.','Dad taps the lid on the jam!'], q:'What does Dad tap?', opts:['The lid on the jam','A big drum'], ans:0 },
+            { id:'k1_3', title:'3. Pam\'s Nap', lines:['Pam ran a fast lap.','She sat by a fan with her cat.','Pam and the cat took a nap.'], q:'What did Pam do first?', opts:['Ran a fast lap','Swam in a lake'], ans:0 }
+          ]
+        },
         { id:'k2', lbl:'Short i', title:'Unit 2: Short /i/ & Stop Sounds', desc:'Blend short /i/ with p, g, s, t, b.',
           ph:[{g:'i',h:'igloo (/i/)'},{g:'p',h:'pig (/p/)'},{g:'g',h:'goat (/g/)'},{g:'b',h:'ball (/b/)'}],
           words:[
@@ -300,8 +304,12 @@
             {w:'big',p:['b','i','g'],e:'🐘',g:{es:'grande',ar:'كبير',zh:'大',uk:'великий',vi:'to',prs:'بزرگ',ps:'لوی',fr:'grand',pt:'grande',tl:'malaki',ko:'큰'}},
             {w:'pin',p:['p','i','n'],e:'📌',g:{es:'alfiler',ar:'دبوس',zh:'别针',uk:'шпилька',vi:'ghim',prs:'سنجاق',ps:'ستن',fr:'épingle',pt:'alfinete',tl:'aspile',ko:'핀'}}
           ],
-          stTitle:'Tim the Big Pig', st:['Tim is a big pink pig.','Tim can sit in the pit.','Tim has a tin pin.'],
-          q:'What animal is Tim?', opts:['A big pink pig','A green frog'], ans:0 },
+          stories:[
+            { id:'k2_1', title:'1. Tim the Big Pig', lines:['Tim is a big pink pig.','Tim can sit in the pit.','Tim has a tin pin.'], q:'What animal is Tim?', opts:['A big pink pig','A green frog'], ans:0 },
+            { id:'k2_2', title:'2. Kim\'s Big Win', lines:['Kim can hit the ball with a stick.','It zips past the rim!','Kim grins at her big win.'], q:'What does Kim hit?', opts:['The ball','A red box'], ans:0 },
+            { id:'k2_3', title:'3. Sip from the Tin', lines:['Sid fills a big tin bin.','He gives his pup a sip of water.','The pup wags and sits!'], q:'Who gets a sip of water?', opts:['Sid\'s pup','A green frog'], ans:0 }
+          ]
+        },
         { id:'k3', lbl:'Short o', title:'Unit 3: Short /o/ Word Families', desc:'Hear short /o/ in dog, hot, pot, hop.',
           ph:[{g:'o',h:'octopus (/o/)'},{g:'d',h:'dog (/d/)'},{g:'h',h:'hat (/h/)'},{g:'n',h:'net (/n/)'}],
           words:[
@@ -310,8 +318,12 @@
             {w:'pot',p:['p','o','t'],e:'🍲',g:{es:'olla',ar:'قدر',zh:'锅',uk:'каструля',vi:'nồi',prs:'دیگ',ps:'دیګ',fr:'marmite',pt:'panela',tl:'palayok',ko:'냄비'}},
             {w:'hop',p:['h','o','p'],e:'🐇',g:{es:'saltar',ar:'يقفز',zh:'跳',uk:'стрибати',vi:'nhảy',prs:'جهیدن',ps:'ټوپ',fr:'sauter',pt:'pular',tl:'lukso',ko:'뛰다'}}
           ],
-          stTitle:'Bob the Dog', st:['Bob is a brown dog.','Bob can hop on a log.','It is hot in the sun.'],
-          q:'What can Bob do on a log?', opts:['Hop on a log','Swim in a pond'], ans:0 },
+          stories:[
+            { id:'k3_1', title:'1. Bob the Dog', lines:['Bob is a brown dog.','Bob can hop on a log.','It is hot in the sun.'], q:'What can Bob do on a log?', opts:['Hop on a log','Swim in a pond'], ans:0 },
+            { id:'k3_2', title:'2. Mom\'s Hot Pot', lines:['Mom puts corn in a big pot.','It gets hot on the top.','Tom drops a cob on his plate!'], q:'What does Mom put in the pot?', opts:['Corn','Rocks'], ans:0 },
+            { id:'k3_3', title:'3. Fox in a Box', lines:['A red fox spots a big box.','He hops right on top of the lid.','Pop! Out rolls a round dot!'], q:'What does the fox hop on?', opts:['A big box','A tall tree'], ans:0 }
+          ]
+        },
         { id:'k4', lbl:'Short e & u', title:'Unit 4: Short /e/ & Short /u/', desc:'Contrast short /e/ (red, pen) and short /u/ (sun, bus).',
           ph:[{g:'e',h:'egg (/e/)'},{g:'u',h:'umbrella (/u/)'},{g:'r',h:'run (/r/)'},{g:'l',h:'leg (/l/)'}],
           words:[
@@ -320,8 +332,12 @@
             {w:'sun',p:['s','u','n'],e:'🌞',g:{es:'sol',ar:'شمس',zh:'太阳',uk:'сонце',vi:'mặt trời',prs:'آفتاب',ps:'لمر',fr:'soleil',pt:'sol',tl:'araw',ko:'태양'}},
             {w:'bus',p:['b','u','s'],e:'🚌',g:{es:'autobús',ar:'حافلة',zh:'公交车',uk:'автобус',vi:'xe buýt',prs:'بس',ps:'بس',fr:'bus',pt:'ônibus',tl:'bus',ko:'버스'}}
           ],
-          stTitle:'The Red Bus', st:['Ten kids get on the red bus.','The sun is up in the sky.','Ben has a red pen.'],
-          q:'How many kids get on the bus?', opts:['Ten kids','Two kids'], ans:0 },
+          stories:[
+            { id:'k4_1', title:'1. The Red Bus', lines:['Ten kids get on the red bus.','The sun is up in the sky.','Ben has a red pen.'], q:'How many kids get on the bus?', opts:['Ten kids','Two kids'], ans:0 },
+            { id:'k4_2', title:'2. Gus the Pup', lines:['Gus is a little tan pup.','He runs in the mud and gets wet.','Meg rubs Gus with a soft rug!'], q:'What does Gus run in?', opts:['In the mud','In the snow'], ans:0 },
+            { id:'k4_3', title:'3. Hen in a Pen', lines:['A red hen sits in her pen.','She has ten eggs in a nest.','The warm sun sets at dusk.'], q:'How many eggs are in the nest?', opts:['Ten eggs','One egg'], ans:0 }
+          ]
+        },
         { id:'k5', lbl:'sh & ch', title:'Unit 5: Digraphs sh & ch', desc:'Two letters make one sound: /sh/ and /ch/.',
           ph:[{g:'sh',h:'ship (/sh/)'},{g:'ch',h:'chin (/ch/)'},{g:'f',h:'fish (/f/)'},{g:'ck',h:'duck (/k/)'}],
           words:[
@@ -330,8 +346,12 @@
             {w:'chin',p:['ch','i','n'],e:'😊',g:{es:'barbilla',ar:'ذقن',zh:'下巴',uk:'підборіддя',vi:'cằm',prs:'زنخ',ps:'زنه',fr:'menton',pt:'queixo',tl:'baba',ko:'턱'}},
             {w:'duck',p:['d','u','ck'],e:'🦆',g:{es:'pato',ar:'بطة',zh:'鸭子',uk:'качка',vi:'vịt',prs:'مرغابی',ps:'هیلۍ',fr:'canard',pt:'pato',tl:'bibe',ko:'오리'}}
           ],
-          stTitle:'A Fish by the Ship', st:['Chad sees a big ship.','A little fish swims past.','A duck sits on a rock.'],
-          q:'What swims past the ship?', opts:['A little fish','A big dog'], ans:0 },
+          stories:[
+            { id:'k5_1', title:'1. A Fish by the Ship', lines:['Chad sees a big ship.','A little fish swims past.','A duck sits on a rock.'], q:'What swims past the ship?', opts:['A little fish','A big dog'], ans:0 },
+            { id:'k5_2', title:'2. Lunch on the Bench', lines:['Trish and Chip sit on a bench.','They munch on fresh chips and lunch.','A chick hops by to check!'], q:'Where do Trish and Chip sit?', opts:['On a bench','In a boat'], ans:0 },
+            { id:'k5_3', title:'3. Wish for a Shell', lines:['Sasha walks by the rushing waves.','She makes a wish for a pink shell.','Splash! A shiny shell washes up!'], q:'What washes up on the shore?', opts:['A shiny shell','A red hat'], ans:0 }
+          ]
+        },
         { id:'k6', lbl:'th & wh', title:'Unit 6: Digraphs th & wh', desc:'Practice /th/ (thin, path) and /wh/ (when).',
           ph:[{g:'th',h:'thin (/th/)'},{g:'wh',h:'when (/wh/)'},{g:'w',h:'web (/w/)'},{g:'ng',h:'ring (/ng/)'}],
           words:[
@@ -340,8 +360,12 @@
             {w:'when',p:['wh','e','n'],e:'⏰',g:{es:'cuándo',ar:'متى',zh:'何时',uk:'коли',vi:'khi nào',prs:'چه وقت',ps:'کله',fr:'quand',pt:'quando',tl:'kailan',ko:'언제'}},
             {w:'ring',p:['r','i','ng'],e:'💍',g:{es:'anillo',ar:'خاتم',zh:'戒指',uk:'кільце',vi:'nhẫn',prs:'انگشتر',ps:'ګوتمه',fr:'bague',pt:'anel',tl:'singsing',ko:'반지'}}
           ],
-          stTitle:'On the Park Path', st:['Beth walks on a thin path.','She hears a bell ring.','Thank you for walking with me!'],
-          q:'What does Beth hear?', opts:['A bell ring','A train horn'], ans:0 },
+          stories:[
+            { id:'k6_1', title:'1. On the Park Path', lines:['Beth walks on a thin path.','She hears a bell ring.','Thank you for walking with me!'], q:'What does Beth hear?', opts:['A bell ring','A train horn'], ans:0 },
+            { id:'k6_2', title:'2. When the Wind Whirls', lines:['When the wind whirls, leaves sing.','Seth holds onto his thick math book.','Then the sun shines through!'], q:'What does Seth hold onto?', opts:['His thick math book','A big kite'], ans:0 },
+            { id:'k6_3', title:'3. King\'s Gold Ring', lines:['The kind king lost his gold ring.','A thrush brings it back on its wing.','The king thanks the bird with a song!'], q:'Who brings back the king\'s ring?', opts:['A thrush','A puppy'], ans:0 }
+          ]
+        },
         { id:'k7', lbl:'Long a & i', title:'Unit 7: Long /a/ & Long /i/ (Magic e)', desc:'Silent e makes a and i say their long sounds (/ay/ and /eye/).',
           ph:[{g:'a_e',h:'cake (/ay/)'},{g:'i_e',h:'bike (/eye/)'},{g:'ai',h:'rain (/ay/)'},{g:'k',h:'kite (/k/)'}],
           words:[
@@ -350,18 +374,26 @@
             {w:'rain',p:['r','ai','n'],e:'🌧️',g:{es:'lluvia',ar:'مطر',zh:'雨',uk:'дощ',vi:'mưa',prs:'باران',ps:'باران',fr:'pluie',pt:'chuva',tl:'ulan',ko:'비'}},
             {w:'kite',p:['k','i_e','t'],e:'🪁',g:{es:'cometa',ar:'طائرة ورقية',zh:'风筝',uk:'змій',vi:'diều',prs:'کاغذپران',ps:'کاغذپران',fr:'cerf-volant',pt:'pipa',tl:'saranggola',ko:'연'}}
           ],
-          stTitle:'Ride Home for Cake', st:['Jake rides his red bike home.','He has a blue kite.','Mom made a sweet cake.'],
-          q:'How does Jake get home?', opts:['He rides his red bike','He takes a boat'], ans:0 },
-        { id:'k8', lbl:'Long e', title:'Unit 8: Long /e/ (ee & ea)', desc:'Two vowels together make a bright long /ee/ sound.',
-          ph:[{g:'ee',h:'bee (/ee/)'},{g:'ea',h:'leaf (/ee/)'},{g:'tr',h:'tree (/tr/)'},{g:'b',h:'bee (/b/)'}],
+          stories:[
+            { id:'k7_1', title:'1. Ride Home for Cake', lines:['Jake rides his red bike home.','He has a blue kite.','Mom made a sweet cake.'], q:'How does Jake get home?', opts:['He rides his red bike','He takes a boat'], ans:0 },
+            { id:'k7_2', title:'2. Rain by the Lake', lines:['Kate and Mike hike to the lake.','A light rain falls on the trail.','They wait safe inside a gate!'], q:'Where do Kate and Mike hike?', opts:['To the lake','To the mall'], ans:0 },
+            { id:'k7_3', title:'3. Five White Mice', lines:['Five white mice hide inside a crate.','They dine on grapes and rice.','Time to smile and wave goodbye!'], q:'How many white mice hide in the crate?', opts:['Five white mice','Two black cats'], ans:0 }
+          ]
+        },
+        { id:'k8', lbl:'Long e', title:'Unit 8: Long /e/ (e_e, ee & ea)', desc:'Magic e (e_e) and vowel teams (ee, ea) make a bright long /ee/ sound.',
+          ph:[{g:'e_e',h:'Pete (/ee/)'},{g:'ee',h:'bee (/ee/)'},{g:'ea',h:'leaf (/ee/)'},{g:'tr',h:'tree (/tr/)'}],
           words:[
+            {w:'Pete',p:['P','e_e','t'],e:'👦',g:{es:'Pete',ar:'بيت',zh:'皮特',uk:'Піт',vi:'Pete',prs:'پیت',ps:'پیټ',fr:'Pete',pt:'Pete',tl:'Pete',ko:'피트'}},
             {w:'bee',p:['b','ee'],e:'🐝',g:{es:'abeja',ar:'نحلة',zh:'蜜蜂',uk:'бджола',vi:'ong',prs:'زنبور',ps:'مچۍ',fr:'abeille',pt:'abelha',tl:'bubuyog',ko:'꿀벌'}},
             {w:'tree',p:['tr','ee'],e:'🌳',g:{es:'árbol',ar:'شجرة',zh:'树',uk:'дерево',vi:'cây',prs:'درخت',ps:'ونه',fr:'arbre',pt:'árvore',tl:'puno',ko:'나무'}},
-            {w:'leaf',p:['l','ea','f'],e:'🍃',g:{es:'hoja',ar:'ورقة شجر',zh:'树叶',uk:'листок',vi:'lá',prs:'برگ',ps:'پاڼه',fr:'feuille',pt:'folha',tl:'dahon',ko:'나뭇잎'}},
-            {w:'read',p:['r','ea','d'],e:'📖',g:{es:'leer',ar:'يقرأ',zh:'读',uk:'читати',vi:'đọc',prs:'خواندن',ps:'لوستل',fr:'lire',pt:'ler',tl:'magbasa',ko:'읽다'}}
+            {w:'leaf',p:['l','ea','f'],e:'🍃',g:{es:'hoja',ar:'ورقة شجر',zh:'树叶',uk:'листок',vi:'lá',prs:'برگ',ps:'پاڼه',fr:'feuille',pt:'folha',tl:'dahon',ko:'나뭇잎'}}
           ],
-          stTitle:'A Bee in the Tree', st:['A little bee sits in a green tree.','It lands on a big leaf.','We read a book under the tree!'],
-          q:'Where does the little bee sit?', opts:['In a green tree','In a red car'], ans:0 },
+          stories:[
+            { id:'k8_1', title:'1. Pete and Eve by the Tree', lines:['Pete and Eve sit under a tall green tree.','A little bee lands on these leaves.','They read a sweet book together!'], q:'Where do Pete and Eve sit?', opts:['Under a tall green tree','In a red car'], ans:0 },
+            { id:'k8_2', title:'2. Tea by the Sea', lines:['Dean and Jean walk down to the sea.','They see a seal leap in the waves.','Then they eat sweet peaches!'], q:'What leaps in the waves?', opts:['A seal','A horse'], ans:0 },
+            { id:'k8_3', title:'3. Three Green Seeds', lines:['Eve plants three seeds in the garden.','Each week she keeps them clean and wet.','Soon green leaves reach for the sun!'], q:'How many seeds does Eve plant?', opts:['Three seeds','Ten rocks'], ans:0 }
+          ]
+        },
         { id:'k9', lbl:'Long o', title:'Unit 9: Long /o/ (oa & o_e)', desc:'Hear the long /oh/ sound in boat, goat, and home.',
           ph:[{g:'oa',h:'boat (/oh/)'},{g:'o_e',h:'home (/oh/)'},{g:'g',h:'goat (/g/)'},{g:'b',h:'boat (/b/)'}],
           words:[
@@ -370,9 +402,13 @@
             {w:'home',p:['h','o_e','m'],e:'🏠',g:{es:'casa',ar:'منزل',zh:'家',uk:'дім',vi:'nhà',prs:'خانه',ps:'کور',fr:'maison',pt:'casa',tl:'bahay',ko:'집'}},
             {w:'rose',p:['r','o_e','s'],e:'🌹',g:{es:'rosa',ar:'وردة',zh:'玫瑰',uk:'троянда',vi:'hoa hồng',prs:'گل سرخ',ps:'ګلاب',fr:'rose',pt:'rosa',tl:'rosas',ko:'장미'}}
           ],
-          stTitle:'Goat in a Boat', st:['A little goat floats in a blue boat.','He waves at a red rose on the shore.','Then the goat rows safely home!'],
-          q:'What does the goat float in?', opts:['A blue boat','A big shoe'], ans:0 },
-        { id:'k10', lbl:'Long u', title:'Unit 10: Long /u/ (u_e & ue)', desc:'Master long /u/ in cute, flute, blue, and glue.',
+          stories:[
+            { id:'k9_1', title:'1. Goat in a Boat', lines:['A little goat floats in a blue boat.','He waves at a red rose on the shore.','Then the goat rows safely home!'], q:'What does the goat float in?', opts:['A blue boat','A big shoe'], ans:0 },
+            { id:'k9_2', title:'2. Cole\'s Yellow Coat', lines:['Cole puts on his warm yellow coat.','He walks down the road past a toad.','Hope brings him a hot scone at home!'], q:'What color is Cole\'s coat?', opts:['Yellow','Purple'], ans:0 },
+            { id:'k9_3', title:'3. Stones by the Cove', lines:['Joanne skips flat stones at the cove.','A big white boat floats by slowly.','She picks a pink rose for Mom!'], q:'What does Joanne skip at the cove?', opts:['Flat stones','Paper planes'], ans:0 }
+          ]
+        },
+        { id:'k10', lbl:'Long u', title:'Unit 10: Long /u/ (u_e & ue)', desc:'Master long /u/ in cute, flute, blue, and true.',
           ph:[{g:'u_e',h:'flute (/oo/)'},{g:'ue',h:'blue (/oo/)'},{g:'fl',h:'flute (/fl/)'},{g:'bl',h:'blue (/bl/)'}],
           words:[
             {w:'cute',p:['c','u_e','t'],e:'🐰',g:{es:'lindo',ar:'لطيف',zh:'可爱',uk:'милий',vi:'dễ thương',prs:'مقبول',ps:'ښکلی',fr:'mignon',pt:'fofo',tl:'kyut',ko:'귀여운'}},
@@ -380,8 +416,12 @@
             {w:'blue',p:['bl','ue'],e:'🔵',g:{es:'azul',ar:'أزرق',zh:'蓝色',uk:'синій',vi:'xanh dương',prs:'آبی',ps:'آبي',fr:'bleu',pt:'azul',tl:'asul',ko:'파란색'}},
             {w:'true',p:['tr','ue'],e:'✅',g:{es:'verdad',ar:'حقيقي',zh:'真的',uk:'правда',vi:'đúng',prs:'راست',ps:'رښتیا',fr:'vrai',pt:'verdadeiro',tl:'totoo',ko:'참된'}}
           ],
-          stTitle:'The Cute Blue Tune', st:['Luke plays a happy tune on his flute.','A cute blue bird sings along.','Reading is fun and that is true!'],
-          q:'What does Luke play?', opts:['A happy tune on his flute','A big drum'], ans:0 }
+          stories:[
+            { id:'k10_1', title:'1. The Cute Blue Tune', lines:['Luke plays a happy tune on his flute.','A cute blue bird sings along.','Reading is fun and that is true!'], q:'What does Luke play?', opts:['A happy tune on his flute','A big drum'], ans:0 },
+            { id:'k10_2', title:'2. June\'s Blue Glue', lines:['June uses blue glue for her art tube.','She makes a cute cube with stars.','Sue claps for June\'s cool craft!'], q:'What does June make?', opts:['A cute cube with stars','A clay pot'], ans:0 },
+            { id:'k10_3', title:'3. Clues in the Mule\'s Cart', lines:['Duke follows blue clues down the lane.','The clues lead to a mule with fruit!','What a true surprise for Duke!'], q:'Who has the fruit?', opts:['A mule','A shark'], ans:0 }
+          ]
+        }
       ],
       older: [
         { id:'o1', lbl:'Short Vowels', title:'Unit 1: Core Short Vowels', desc:'Master short vowels (/a/, /i/, /o/) in everyday words.',
@@ -392,8 +432,12 @@
             {w:'job',p:['j','o','b'],e:'💼',g:{es:'trabajo',ar:'وظيفة',zh:'工作',uk:'робота',vi:'công việc',prs:'وظیفه',ps:'دنده',fr:'emploi',pt:'emprego',tl:'trabaho',ko:'직업'}},
             {w:'bus',p:['b','u','s'],e:'🚌',g:{es:'autobús',ar:'حافلة',zh:'公交车',uk:'автобус',vi:'xe buýt',prs:'بس',ps:'بس',fr:'bus',pt:'ônibus',tl:'bus',ko:'버스'}}
           ],
-          stTitle:'Morning Shift Plan', st:['Carlos checks his task list at six.','He takes the fast bus to his job.','His plan is clear.'],
-          q:'When does Carlos check his list?', opts:['At six in the morning','At midnight'], ans:0 },
+          stories:[
+            { id:'o1_1', title:'1. Morning Shift Plan', lines:['Carlos checks his task list at six.','He takes the fast bus to his job.','His plan is clear.'], q:'When does Carlos check his list?', opts:['At six in the morning','At midnight'], ans:0 },
+            { id:'o1_2', title:'2. Packing for Class', lines:['Amina puts a pen and pad in her bag.','She stops at the desk to sign in.','Her class starts at ten!'], q:'Where does Amina sign in?', opts:['At the desk','At the park'], ans:0 },
+            { id:'o1_3', title:'3. Fixing the Lamp', lines:['Sam spots a dim lamp in the lab.','He gets a fresh bulb from the box.','Click! The lamp is bright again!'], q:'What does Sam get from the box?', opts:['A fresh bulb','A red hat'], ans:0 }
+          ]
+        },
         { id:'o2', lbl:'Digraphs', title:'Unit 2: Digraphs (sh, ch, th)', desc:'Decode workplace words with sh, ch, and th.',
           ph:[{g:'sh',h:'shift (/sh/)'},{g:'ch',h:'check (/ch/)'},{g:'th',h:'thank (/th/)'},{g:'ck',h:'clock (/k/)'}],
           words:[
@@ -402,8 +446,12 @@
             {w:'math',p:['m','a','th'],e:'➗',g:{es:'matemáticas',ar:'رياضيات',zh:'数学',uk:'математика',vi:'toán',prs:'ریاضی',ps:'ریاضي',fr:'maths',pt:'matemática',tl:'matematika',ko:'수학'}},
             {w:'cash',p:['c','a','sh'],e:'💵',g:{es:'efectivo',ar:'نقد',zh:'现金',uk:'готівка',vi:'tiền mặt',prs:'نقد',ps:'نغدې',fr:'espèces',pt:'dinheiro',tl:'cash',ko:'현금'}}
           ],
-          stTitle:'Closing the Shop', st:['Nadia checks the cash box after her shift.','She does quick math on the pad.','Then she locks the door.'],
-          q:'What does Nadia check?', opts:['The cash box','A bus schedule'], ans:0 },
+          stories:[
+            { id:'o2_1', title:'1. Closing the Shop', lines:['Nadia checks the cash box after her shift.','She does quick math on the pad.','Then she locks the door.'], q:'What does Nadia check?', opts:['The cash box','A bus schedule'], ans:0 },
+            { id:'o2_2', title:'2. Lunch Rush', lines:['Chef Chen preps fresh fish and broth.','Staff rush to set each dish on the shelf.','Guests thank the team for fast service!'], q:'Who do the guests thank?', opts:['The team','The bus driver'], ans:0 },
+            { id:'o2_3', title:'3. Checking the Clock', lines:['Beth checks the wall clock before math class.','She finishes three problems on her sheet.','Her teacher gives her a thumbs up!'], q:'How many problems does Beth finish?', opts:['Three problems','Fifty problems'], ans:0 }
+          ]
+        },
         { id:'o3', lbl:'Blends', title:'Unit 3: Consonant Blends', desc:'Hear both consonants smoothly blended (st, tr, gr, bl).',
           ph:[{g:'st',h:'stop (/st/)'},{g:'tr',h:'train (/tr/)'},{g:'gr',h:'green (/gr/)'},{g:'bl',h:'block (/bl/)'}],
           words:[
@@ -412,8 +460,12 @@
             {w:'grab',p:['gr','a','b'],e:'🤝',g:{es:'agarrar',ar:'يمسك',zh:'抓住',uk:'схопити',vi:'lấy',prs:'گرفتن',ps:'نیول',fr:'attraper',pt:'pegar',tl:'kunin',ko:'잡다'}},
             {w:'block',p:['bl','o','ck'],e:'🏙️',g:{es:'cuadra',ar:'مبنى',zh:'街区',uk:'квартал',vi:'khu phố',prs:'بلاک',ps:'بلاک',fr:'bloc',pt:'quarteirão',tl:'bloke',ko:'블록'}}
           ],
-          stTitle:'Two Blocks to the Station', st:['Walk two blocks past the green park.','Stop and grab a transit map.','Your trip takes ten minutes.'],
-          q:'How long does the trip take?', opts:['Ten minutes','Two hours'], ans:0 },
+          stories:[
+            { id:'o3_1', title:'1. Two Blocks to the Station', lines:['Walk two blocks past the green park.','Stop and grab a transit map.','Your trip takes ten minutes.'], q:'How long does the trip take?', opts:['Ten minutes','Two hours'], ans:0 },
+            { id:'o3_2', title:'2. Fresh Market Stand', lines:['Grant sets up crates at the green stand.','He stacks fresh plums and crisp greens.','Shoppers stop by all morning!'], q:'What does Grant stack at the stand?', opts:['Fresh plums and crisp greens','Books and pens'], ans:0 },
+            { id:'o3_3', title:'3. Campus Club Track', lines:['Students sprint around the track after class.','They drink water and stretch on the grass.','Strong habits build great health!'], q:'Where do students stretch?', opts:['On the grass','In the library'], ans:0 }
+          ]
+        },
         { id:'o4', lbl:'Long a & i', title:'Unit 4: Long /a/ & Long /i/ (VCe)', desc:'Silent final e makes a and i long (/ay/ and /eye/).',
           ph:[{g:'a_e',h:'date (/ay/)'},{g:'i_e',h:'time (/eye/)'},{g:'ai',h:'train (/ay/)'},{g:'ay',h:'pay (/ay/)'}],
           words:[
@@ -422,18 +474,26 @@
             {w:'train',p:['tr','ai','n'],e:'🚆',g:{es:'tren',ar:'قطار',zh:'火车',uk:'поїзд',vi:'tàu hỏa',prs:'قطار',ps:'اورګاډی',fr:'train',pt:'trem',tl:'tren',ko:'기차'}},
             {w:'pay',p:['p','ay'],e:'💳',g:{es:'pagar',ar:'يدفع',zh:'支付',uk:'платити',vi:'trả tiền',prs:'پرداختن',ps:'تادیه',fr:'payer',pt:'pagar',tl:'magbayad',ko:'지불'}}
           ],
-          stTitle:'Morning Train Schedule', st:['Maya checks the date and time on her pass.','She pays her fare before the train arrives.','Her team finishes on time.'],
-          q:'What does Maya check on her pass?', opts:['The date and time','A grocery list'], ans:0 },
-        { id:'o5', lbl:'Long e', title:'Unit 5: Long /e/ Teams (ee & ea)', desc:'Two vowels together make a long /ee/ sound.',
-          ph:[{g:'ee',h:'week (/ee/)'},{g:'ea',h:'team (/ee/)'},{g:'m',h:'meet (/m/)'},{g:'t',h:'seat (/t/)'}],
+          stories:[
+            { id:'o4_1', title:'1. Morning Train Schedule', lines:['Maya checks the date and time on her pass.','She pays her fare before the train arrives.','Her team finishes on time.'], q:'What does Maya check on her pass?', opts:['The date and time','A grocery list'], ans:0 },
+            { id:'o4_2', title:'2. Saving for a Bike', lines:['James saves part of his pay each Friday.','He writes the price inside his notebook.','Soon he can buy a fine road bike!'], q:'When does James save part of his pay?', opts:['Each Friday','Once a year'], ans:0 },
+            { id:'o4_3', title:'3. Rain Delay Update', lines:['Heavy rain delays the nine o\'clock flight.','Gate agents explain the new time clearly.','Passengers stay calm and wait inside.'], q:'What delays the nine o\'clock flight?', opts:['Heavy rain','Snow'], ans:0 }
+          ]
+        },
+        { id:'o5', lbl:'Long e', title:'Unit 5: Long /e/ (e_e, ee & ea)', desc:'Magic e (e_e) and vowel teams (ee, ea) make a long /ee/ sound.',
+          ph:[{g:'e_e',h:'theme (/ee/)'},{g:'ee',h:'week (/ee/)'},{g:'ea',h:'team (/ee/)'},{g:'m',h:'meet (/m/)'}],
           words:[
+            {w:'theme',p:['th','e_e','m'],e:'🎯',g:{es:'tema',ar:'موضوع',zh:'主题',uk:'тема',vi:'chủ đề',prs:'موضوع',ps:'موضوع',fr:'thème',pt:'tema',tl:'tema',ko:'주제'}},
             {w:'week',p:['w','ee','k'],e:'🗓️',g:{es:'semana',ar:'أسبوع',zh:'周',uk:'тиждень',vi:'tuần',prs:'هفته',ps:'اونۍ',fr:'semaine',pt:'semana',tl:'linggo',ko:'주'}},
             {w:'meet',p:['m','ee','t'],e:'🤝',g:{es:'reunirse',ar:'يجتمع',zh:'见面',uk:'зустрічатися',vi:'gặp',prs:'ملاقات',ps:'لیدل',fr:'rencontrer',pt:'encontrar',tl:'magkita',ko:'만나다'}},
-            {w:'team',p:['t','ea','m'],e:'👥',g:{es:'equipo',ar:'فريق',zh:'团队',uk:'команда',vi:'đội',prs:'تیم',ps:'ټیم',fr:'équipe',pt:'equipe',tl:'koponan',ko:'팀'}},
-            {w:'read',p:['r','ea','d'],e:'📖',g:{es:'leer',ar:'يقرأ',zh:'读',uk:'читати',vi:'đọc',prs:'خواندن',ps:'لوستل',fr:'lire',pt:'ler',tl:'magbasa',ko:'읽다'}}
+            {w:'team',p:['t','ea','m'],e:'👥',g:{es:'equipo',ar:'فريق',zh:'团队',uk:'команда',vi:'đội',prs:'تیم',ps:'ټیم',fr:'équipe',pt:'equipe',tl:'koponan',ko:'팀'}}
           ],
-          stTitle:'Weekly Study Team', st:['Each week our study team meets after class.','We read articles and share notes.','Everyone learns together.'],
-          q:'When does the study team meet?', opts:['Each week after class','Once a year'], ans:0 },
+          stories:[
+            { id:'o5_1', title:'1. Weekly Study Team', lines:['Pete and Eve meet with our study team each week.','We read these articles and pick a main theme.','Everyone speaks and learns together!'], q:'What do Pete and Eve pick with the team?', opts:['A main theme','A lunch menu'], ans:0 },
+            { id:'o5_2', title:'2. Healthy Meal Prep', lines:['Elena steams green beans and leans into healthy meals.','She keeps clean water on her desk each day.','Good habits keep her energy steady!'], q:'What does Elena steam?', opts:['Green beans','Apples'], ans:0 },
+            { id:'o5_3', title:'3. Volunteering at the Creek', lines:['Three classes meet at the creek this weekend.','Volunteers clean up leaves and plastic debris.','The whole street looks neat and green!'], q:'Where do the three classes meet?', opts:['At the creek','At the airport'], ans:0 }
+          ]
+        },
         { id:'o6', lbl:'Long o', title:'Unit 6: Long /o/ (oa & o_e)', desc:'Decode everyday long /oh/ words with oa and o_e.',
           ph:[{g:'oa',h:'road (/oh/)'},{g:'o_e',h:'note (/oh/)'},{g:'g',h:'goal (/g/)'},{g:'r',h:'road (/r/)'}],
           words:[
@@ -442,8 +502,12 @@
             {w:'note',p:['n','o_e','t'],e:'🗒️',g:{es:'nota',ar:'ملاحظة',zh:'便条',uk:'записка',vi:'ghi chú',prs:'یادداشت',ps:'یادښت',fr:'note',pt:'nota',tl:'tala',ko:'메모'}},
             {w:'home',p:['h','o_e','m'],e:'🏠',g:{es:'casa',ar:'منزل',zh:'家',uk:'дім',vi:'nhà',prs:'خانه',ps:'کور',fr:'maison',pt:'casa',tl:'bahay',ko:'집'}}
           ],
-          stTitle:'The Road Home', st:['David leaves a quick note on his desk.','He takes the main road home after work.','His goal is to rest and study.'],
-          q:'Which road does David take home?', opts:['The main road','A dirt trail'], ans:0 },
+          stories:[
+            { id:'o6_1', title:'1. The Road Home', lines:['David leaves a quick note on his desk.','He takes the main road home after work.','His goal is to rest and study.'], q:'Which road does David take home?', opts:['The main road','A dirt trail'], ans:0 },
+            { id:'o6_2', title:'2. Cold Morning Coat', lines:['Rose zips up her warm winter coat.','She loads her books into her tote bag.','A hot cup of tea warms her up!'], q:'What does Rose zip up?', opts:['Her warm winter coat','A tent'], ans:0 },
+            { id:'o6_3', title:'3. Phone Call from Home', lines:['Omar speaks on the phone with folks at home.','They share hopes and goals for the new year.','Hearing their voices lifts his spirits!'], q:'Who does Omar speak with on the phone?', opts:['Folks at home','A taxi driver'], ans:0 }
+          ]
+        },
         { id:'o7', lbl:'Long u', title:'Unit 7: Long /u/ (u_e & ue)', desc:'Master long /u/ in rule, due, blue, and true.',
           ph:[{g:'u_e',h:'rule (/oo/)'},{g:'ue',h:'due (/oo/)'},{g:'r',h:'rule (/r/)'},{g:'tr',h:'true (/tr/)'}],
           words:[
@@ -452,8 +516,12 @@
             {w:'due',p:['d','ue'],e:'📆',g:{es:'vencimiento',ar:'مستحق',zh:'到期',uk:'термін',vi:'đến hạn',prs:'موعد',ps:'نېټه',fr:'dû',pt:'devido',tl:'takda',ko:'기한'}},
             {w:'true',p:['tr','ue'],e:'✅',g:{es:'verdad',ar:'حقيقي',zh:'真的',uk:'правда',vi:'đúng',prs:'راست',ps:'رښتیا',fr:'vrai',pt:'verdadeiro',tl:'totoo',ko:'참된'}}
           ],
-          stTitle:'June Class Project', st:['Our final report is due in June.','Every student follows the class rule.','Good preparation makes success true!'],
-          q:'When is the final report due?', opts:['In June','In December'], ans:0 },
+          stories:[
+            { id:'o7_1', title:'1. June Class Project', lines:['Our final report is due in June.','Every student follows the class rule.','Good preparation makes success true!'], q:'When is the final report due?', opts:['In June','In December'], ans:0 },
+            { id:'o7_2', title:'2. Music Room Tune', lines:['Luke practices a smooth tune on his flute.','His music teacher gives helpful clues.','Soon the whole group plays in tune!'], q:'What instrument does Luke play?', opts:['His flute','A cello'], ans:0 },
+            { id:'o7_3', title:'3. Blue Sky Commute', lines:['June brings clear blue skies and warm sun.','Students use bike routes across campus.','Fresh air makes the commute great!'], q:'What does June bring?', opts:['Clear blue skies and warm sun','Heavy snow'], ans:0 }
+          ]
+        },
         { id:'o8', lbl:'R-Controlled', title:'Unit 8: R-Controlled (ar, or, er)', desc:'When r follows a vowel, it shapes the sound.',
           ph:[{g:'ar',h:'start (/ar/)'},{g:'or',h:'form (/or/)'},{g:'er',h:'term (/er/)'},{g:'p',h:'part (/p/)'}],
           words:[
@@ -462,8 +530,12 @@
             {w:'term',p:['t','er','m'],e:'🎓',g:{es:'semestre',ar:'فصل',zh:'学期',uk:'семестр',vi:'học kỳ',prs:'سمستر',ps:'سمسټر',fr:'trimestre',pt:'semestre',tl:'termino',ko:'학기'}},
             {w:'card',p:['c','ar','d'],e:'🪪',g:{es:'tarjeta',ar:'بطاقة',zh:'卡片',uk:'картка',vi:'thẻ',prs:'کارت',ps:'کارت',fr:'carte',pt:'cartão',tl:'kard',ko:'카드'}}
           ],
-          stTitle:'Starting a New Term', st:['Before the term starts, fill out the form.','Show your ID card at the desk.','You are ready for class.'],
-          q:'What should you show at the desk?', opts:['Your ID card','A library book'], ans:0 },
+          stories:[
+            { id:'o8_1', title:'1. Starting a New Term', lines:['Before the term starts, fill out the form.','Show your ID card at the desk.','You are ready for class.'], q:'What should you show at the desk?', opts:['Your ID card','A library book'], ans:0 },
+            { id:'o8_2', title:'2. Parking Permit Order', lines:['Mark parks his car in the north lot.','He orders a term pass from the clerk.','Now he never arrives late for work!'], q:'Where does Mark park his car?', opts:['In the north lot','In a river'], ans:0 },
+            { id:'o8_3', title:'3. Farmers Market Morning', lines:['Herbs, corn, and jars of honey fill the carts.','Shoppers sort fresh produce in the morning air.','Supporting local farms helps the community!'], q:'What fills the carts at the market?', opts:['Herbs, corn, and jars of honey','Winter coats'], ans:0 }
+          ]
+        },
         { id:'o9', lbl:'Vowel Review', title:'Unit 9: Mixed Long & Short Review', desc:'Contrast short and long vowels side by side.',
           ph:[{g:'a',h:'plan (/a/)'},{g:'a_e',h:'date (/ay/)'},{g:'o',h:'job (/o/)'},{g:'o_e',h:'home (/oh/)'}],
           words:[
@@ -472,8 +544,12 @@
             {w:'job',p:['j','o','b'],e:'💼',g:{es:'trabajo',ar:'وظيفة',zh:'工作',uk:'робота',vi:'công việc',prs:'وظیفه',ps:'دنده',fr:'emploi',pt:'emprego',tl:'trabaho',ko:'직업'}},
             {w:'home',p:['h','o_e','m'],e:'🏠',g:{es:'casa',ar:'منزل',zh:'家',uk:'дім',vi:'nhà',prs:'خانه',ps:'کور',fr:'maison',pt:'casa',tl:'bahay',ko:'집'}}
           ],
-          stTitle:'Balancing Work and Home', st:['A good plan helps at every job.','Write each key date on your calendar.','Enjoy quiet study time at home.'],
-          q:'Where should you write each key date?', opts:['On your calendar','On your shoe'], ans:0 },
+          stories:[
+            { id:'o9_1', title:'1. Balancing Work and Home', lines:['A good plan helps at every job.','Write each key date on your calendar.','Enjoy quiet study time at home.'], q:'Where should you write each key date?', opts:['On your calendar','On your shoe'], ans:0 },
+            { id:'o9_2', title:'2. Tap vs. Tape', lines:['Sam taps the lid on a tin can.','Then he uses clear tape to seal the box.','One silent e changes the whole vowel sound!'], q:'What does Sam use to seal the box?', opts:['Clear tape','Water'], ans:0 },
+            { id:'o9_3', title:'3. Hop vs. Hope', lines:['Athletes hop over cones during warmups.','They hope to set a personal best time.','Practice turns small steps into big wins!'], q:'What do athletes hop over during warmups?', opts:['Cones','Cars'], ans:0 }
+          ]
+        },
         { id:'o10', lbl:'Fluency Lab', title:'Unit 10: Everyday Fluency Passage', desc:'Put all short vowels, digraphs, blends, and long vowels together.',
           ph:[{g:'ee',h:'meet (/ee/)'},{g:'ai',h:'train (/ay/)'},{g:'oa',h:'goal (/oh/)'},{g:'u_e',h:'rule (/oo/)'}],
           words:[
@@ -482,14 +558,18 @@
             {w:'goal',p:['g','oa','l'],e:'🎯',g:{es:'meta',ar:'هدف',zh:'目标',uk:'мета',vi:'mục tiêu',prs:'هدف',ps:'موخه',fr:'objectif',pt:'meta',tl:'layunin',ko:'목표'}},
             {w:'team',p:['t','ea','m'],e:'👥',g:{es:'equipo',ar:'فريق',zh:'团队',uk:'команда',vi:'đội',prs:'تیم',ps:'ټیم',fr:'équipe',pt:'equipe',tl:'koponan',ko:'팀'}}
           ],
-          stTitle:'Reaching Our Reading Goal', st:['Our class team meets each week to read.','We ride the train and practice new words.','Reading English well is our shared goal!'],
-          q:'What is the class team\'s shared goal?', opts:['Reading English well','Running a marathon'], ans:0 }
+          stories:[
+            { id:'o10_1', title:'1. Reaching Our Reading Goal', lines:['Our class team meets each week to read.','We ride the train and practice new words.','Reading English well is our shared goal!'], q:'What is the class team\'s shared goal?', opts:['Reading English well','Running a marathon'], ans:0 },
+            { id:'o10_2', title:'2. Library Card Success', lines:['Sofia and Pete visit the city library.','They check out books on science and art.','Reading every day opens doors everywhere!'], q:'What do Sofia and Pete check out?', opts:['Books on science and art','Bicycles'], ans:0 },
+            { id:'o10_3', title:'3. Proud of Our Progress', lines:['Each unit builds strong phonics skills.','From short vowels to long vowel teams, you can decode it all.','Keep reading aloud with confidence!'], q:'What does each unit build?', opts:['Strong phonics skills','A brick house'], ans:0 }
+          ]
+        }
       ]
     };
 
-    var st = { level:'kids', lang:'en', u:0, w:0, stars:0, done:[], name:'', custom:null };
+    var st = { level:'kids', lang:'en', u:0, sIdx:0, w:0, stars:0, done:[], name:'', custom:null };
     try {
-      var s = JSON.parse(localStorage.getItem('ell_phonics_v7') || '{}');
+      var s = JSON.parse(localStorage.getItem('ell_phonics_v8') || '{}');
       if (s.stars) st.stars = s.stars;
       if (s.done) st.done = s.done;
       if (s.name) st.name = s.name;
@@ -499,12 +579,31 @@
     if (qp.get('lang')) st.lang = qp.get('lang');
     if (qp.get('c')) { try { st.custom = JSON.parse(decodeURIComponent(escape(atob(qp.get('c'))))); } catch(e){} }
 
-    function save() { try { localStorage.setItem('ell_phonics_v7', JSON.stringify({stars:st.stars, done:st.done, name:st.name})); } catch(e){} }
+    function save() { try { localStorage.setItem('ell_phonics_v8', JSON.stringify({stars:st.stars, done:st.done, name:st.name})); } catch(e){} }
     function toast(m) {
       var el = document.getElementById('toast'); el.textContent = m; el.classList.remove('hidden');
       clearTimeout(window._tt); window._tt = setTimeout(function(){ el.classList.add('hidden'); }, 2600);
     }
     function units() { return st.custom ? [st.custom].concat(DATA[st.level]) : DATA[st.level]; }
+
+    function advanceStory() {
+      var list = units(), unit = list[st.u] || list[0];
+      if (st.sIdx < unit.stories.length - 1) {
+        st.sIdx++;
+        resetRecordingUI();
+        render();
+        toast('✨ Great job! Next up: ' + unit.stories[st.sIdx].title);
+      } else if (st.u < list.length - 1) {
+        st.u++;
+        st.sIdx = 0;
+        st.w = 0;
+        resetRecordingUI();
+        render();
+        toast('🎉 Unit Complete! Welcome to ' + list[st.u].title);
+      } else {
+        toast('🏆 Incredible! You completed all stories in this level!');
+      }
+    }
 
     function render() {
       document.body.className = 'min-h-screen ' + (st.level === 'kids' ? 'level-kids' : '');
@@ -515,16 +614,20 @@
       document.getElementById('btnOlder').className = st.level === 'older' ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-teal-800' : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600';
 
       var list = units(), unit = list[st.u] || list[0];
+      if (st.sIdx >= unit.stories.length) st.sIdx = 0;
+      var story = unit.stories[st.sIdx];
+
       document.getElementById('unitBadge').textContent = 'Unit ' + (st.u + 1) + ' of ' + list.length;
       document.getElementById('unitTitle').textContent = unit.title;
       document.getElementById('unitFocusDesc').textContent = unit.desc;
 
       var tabs = document.getElementById('unitTabs'); tabs.innerHTML = '';
       list.forEach(function(item, i) {
+        var storiesDone = item.stories.filter(function(s){ return st.done.indexOf(s.id) > -1; }).length;
         var b = document.createElement('button'); b.type = 'button';
         b.className = 'px-3 py-2 rounded-2xl border text-left ' + (i === st.u ? 'bg-teal-600 text-white border-teal-600' : 'bg-slate-50 border-slate-200');
-        b.innerHTML = '<div class="text-[11px] font-bold opacity-80">' + (st.done.indexOf(item.id) > -1 ? '⭐ Done' : 'Unit ' + (i+1)) + '</div><div class="text-xs sm:text-sm font-extrabold truncate">' + item.lbl + '</div>';
-        b.onclick = function(){ st.u = i; st.w = 0; render(); };
+        b.innerHTML = '<div class="text-[11px] font-bold opacity-80">' + (storiesDone === item.stories.length ? '⭐⭐⭐ Done' : 'Unit ' + (i+1) + ' (' + storiesDone + '/' + item.stories.length + ')') + '</div><div class="text-xs sm:text-sm font-extrabold truncate">' + item.lbl + '</div>';
+        b.onclick = function(){ st.u = i; st.sIdx = 0; st.w = 0; resetRecordingUI(); render(); };
         tabs.appendChild(b);
       });
 
@@ -559,9 +662,23 @@
         wb.appendChild(b);
       });
 
-      document.getElementById('storyTitle').textContent = unit.stTitle;
+      var sTabs = document.getElementById('storyTabs'); sTabs.innerHTML = '';
+      unit.stories.forEach(function(sItem, idx) {
+        var isRead = st.done.indexOf(sItem.id) > -1;
+        var b = document.createElement('button'); b.type = 'button';
+        b.className = 'px-3.5 py-2.5 rounded-2xl border text-left flex items-center justify-between transition ' +
+          (idx === st.sIdx
+            ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
+            : 'bg-emerald-50/70 hover:bg-emerald-100 border-emerald-200 text-emerald-950');
+        b.innerHTML = '<span class="text-xs sm:text-sm font-extrabold truncate">' + sItem.title + '</span>' +
+                      '<span class="ml-2 text-sm">' + (isRead ? '⭐' : '📖') + '</span>';
+        b.onclick = function(){ st.sIdx = idx; resetRecordingUI(); render(); };
+        sTabs.appendChild(b);
+      });
+
+      document.getElementById('storyTitle').textContent = story.title;
       var ss = document.getElementById('storySentences'); ss.innerHTML = '';
-      unit.st.forEach(function(line) {
+      story.lines.forEach(function(line) {
         var row = document.createElement('div');
         row.className = 'flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3';
         var p = document.createElement('p'); p.className = 'text-base sm:text-lg font-bold'; p.textContent = line;
@@ -570,15 +687,28 @@
         row.appendChild(p); row.appendChild(b); ss.appendChild(row);
       });
 
-      document.getElementById('compQuestion').textContent = unit.q;
+      var btnStory = document.getElementById('btnCompleteStory');
+      if (st.done.indexOf(story.id) > -1) {
+        btnStory.textContent = '⭐ Story Star Earned!';
+        btnStory.className = 'px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-sm';
+      } else {
+        btnStory.textContent = '⭐ I Read This Story!';
+        btnStory.className = 'px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition';
+      }
+
+      document.getElementById('compQuestion').textContent = story.q;
       var co = document.getElementById('compOptions'); co.innerHTML = '';
-      unit.opts.forEach(function(opt, idx) {
+      story.opts.forEach(function(opt, idx) {
         var b = document.createElement('button'); b.type = 'button';
         b.className = 'px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 text-xs sm:text-sm font-bold';
         b.textContent = opt;
         b.onclick = function(){
-          if (idx === unit.ans) { addStar(unit.id + '_q', '⭐ Great job! +1 Star'); }
-          else { toast('Read the story again and try once more!'); }
+          if (idx === story.ans) {
+            addStar(story.id + '_q', '⭐ Great job! +1 Star');
+            setTimeout(advanceStory, 1300);
+          } else {
+            toast('Read the story again and try once more!');
+          }
         };
         co.appendChild(b);
       });
@@ -613,13 +743,13 @@
       if (fbBox) fbBox.classList.add('hidden');
     }
 
-    function evaluateGentleReading(unit, transcript) {
+    function evaluateGentleReading(story, transcript) {
       var fbBox = document.getElementById('voiceFeedbackBox');
       var fbText = document.getElementById('voiceFeedbackText');
       var fbBtns = document.getElementById('voicePracticeBtns');
       fbBtns.innerHTML = '';
 
-      var targetWords = unit.st.join(' ').toLowerCase().replace(/[^a-z\s']/g, '').split(/\s+/).filter(Boolean);
+      var targetWords = story.lines.join(' ').toLowerCase().replace(/[^a-z\s']/g, '').split(/\s+/).filter(Boolean);
       var saidWords = (transcript || '').toLowerCase().replace(/[^a-z\s']/g, '').split(/\s+/).filter(Boolean);
 
       if (!saidWords.length) {
@@ -665,7 +795,7 @@
 
     document.getElementById('btnRecordStory').onclick = function() {
       var btnRec = document.getElementById('btnRecordStory');
-      var unit = units()[st.u];
+      var story = units()[st.u].stories[st.sIdx];
 
       if (isRecording) {
         isRecording = false;
@@ -693,7 +823,7 @@
           var blob = new Blob(audioChunks, { type: 'audio/webm' });
           recordedAudioUrl = URL.createObjectURL(blob);
           document.getElementById('btnPlayRecording').classList.remove('hidden');
-          evaluateGentleReading(unit, spokenTranscript);
+          evaluateGentleReading(story, spokenTranscript);
         };
 
         var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -730,8 +860,8 @@
       recordedAudioEl.play();
     };
 
-    document.getElementById('btnKids').onclick = function(){ st.level='kids'; st.u=0; st.w=0; resetRecordingUI(); render(); };
-    document.getElementById('btnOlder').onclick = function(){ st.level='older'; st.u=0; st.w=0; resetRecordingUI(); render(); };
+    document.getElementById('btnKids').onclick = function(){ st.level='kids'; st.u=0; st.sIdx=0; st.w=0; resetRecordingUI(); render(); };
+    document.getElementById('btnOlder').onclick = function(){ st.level='older'; st.u=0; st.sIdx=0; st.w=0; resetRecordingUI(); render(); };
     document.getElementById('langSelect').onchange = function(e){ st.lang=e.target.value; render(); };
     document.getElementById('btnSoundOut').onclick = function(){
       var w = units()[st.u].words[st.w];
@@ -739,17 +869,22 @@
       setTimeout(function(){ speakNow(w.w, 0.85); }, w.p.length*650 + 200);
     };
     document.getElementById('btnBlendWord').onclick = function(){ speakNow(units()[st.u].words[st.w].w, 0.95); };
-    document.getElementById('btnReadSlow').onclick = function(){ speakNow(units()[st.u].st.join(' '), 0.75); };
-    document.getElementById('btnReadNormal').onclick = function(){ speakNow(units()[st.u].st.join(' '), 1.0); };
-    document.getElementById('btnCompleteStory').onclick = function(){ var u = units()[st.u]; addStar(u.id, '⭐ Completed "' + u.stTitle + '"!'); };
+    document.getElementById('btnReadSlow').onclick = function(){ speakNow(units()[st.u].stories[st.sIdx].lines.join(' '), 0.75); };
+    document.getElementById('btnReadNormal').onclick = function(){ speakNow(units()[st.u].stories[st.sIdx].lines.join(' '), 1.0); };
+    document.getElementById('btnCompleteStory').onclick = function(){
+      var story = units()[st.u].stories[st.sIdx];
+      var hadQuiz = st.done.indexOf(story.id + '_q') > -1;
+      addStar(story.id, '⭐ Completed "' + story.title + '"!');
+      if (hadQuiz) { setTimeout(advanceStory, 1300); }
+    };
 
     document.getElementById('btnApplyCustom').onclick = function(){
       var t = document.getElementById('custTitle').value.trim() || 'Custom Unit';
       var ph = (document.getElementById('custSounds').value || 's,a,t').split(',').map(function(x){ return {g:x.trim(), h:'/'+x.trim()+'/'}; });
       var words = (document.getElementById('custWords').value || 's-a-t').split(',').map(function(w){ var p=w.trim().split('-'); return {w:p.join(''), p:p, e:'🔤', g:{}}; });
       var stLines = (document.getElementById('custStory').value || 'Pat sat on the mat.').split('\n').filter(Boolean);
-      st.custom = { id:'custom', lbl:'Custom', title:t, desc:'Teacher custom unit.', ph:ph, words:words, stTitle:t, st:stLines, q:'Finished reading?', opts:['Yes!'], ans:0 };
-      st.u = 0; st.w = 0; render();
+      st.custom = { id:'custom', lbl:'Custom', title:t, desc:'Teacher custom unit.', ph:ph, words:words, stories:[{id:'custom_1', title:t, lines:stLines, q:'Finished reading?', opts:['Yes!'], ans:0}] };
+      st.u = 0; st.sIdx = 0; st.w = 0; render();
       var url = new URL(location.href); url.searchParams.set('c', btoa(unescape(encodeURIComponent(JSON.stringify(st.custom)))));
       if (navigator.clipboard) navigator.clipboard.writeText(url.toString());
       toast('🔗 Custom unit loaded & Class Link copied!');
@@ -760,7 +895,7 @@
       document.getElementById('modalStarCount').textContent = st.stars;
       document.getElementById('reportDate').textContent = new Date().toLocaleDateString();
       var cl = document.getElementById('completedList'); cl.innerHTML = '';
-      (st.done.length ? st.done : ['No units completed yet']).forEach(function(k){
+      (st.done.length ? st.done : ['No stories completed yet']).forEach(function(k){
         var li = document.createElement('li'); li.className = 'bg-slate-50 px-3 py-2 rounded-xl border border-slate-200';
         li.textContent = (st.done.length ? '⭐ ' : '') + k; cl.appendChild(li);
       });
